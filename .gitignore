@@ -1,0 +1,14 @@
+# Configuración local con credenciales
+PHP/conexion.php
+
+# Copias de seguridad y temporales
+*.bak
+*.log
+*.tmp
+*~
+.DS_Store
+Thumbs.db
+
+# Fotos subidas por usuarios en local (mantener la carpeta)
+HTML/uploads/perfiles/*
+!HTML/uploads/perfiles/.gitkeep
