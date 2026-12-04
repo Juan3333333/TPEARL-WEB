@@ -1,0 +1,1785 @@
+==> HTML/index.html <==
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPearl — Sistema de Seguridad y Ransomware</title>
+  <link rel="stylesheet" href="pagina-web-css.css?v=7">
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 1. VISTA PRINCIPAL                         -->
+  <!-- ========================================== -->
+  <div id="vista-principal" class="vista active">
+    <!-- Cabecera -->
+    <header>
+      <div class="header-izquierda">
+        <div id="contenedor-btn-panel"></div>
+        <div id="contenedor-btn-auth">
+          <button id="btn-login-reg" class="btn-header">Inicio sesión/Registrarse</button>
+        </div>
+      </div>
+
+      <div class="header-centro">
+        <img src="LogoDefinitivo-removebg-preview.png" alt="Logo TPearl" class="header-logo">
+        <div class="header-title-box">Sistema de Seguridad</div>
+      </div>
+
+      <button id="btn-perfil" class="btn-header btn-secundario">PERFIL</button>
+    </header>
+
+    <!-- Contenido Central: 3 Columnas -->
+    <main class="columnas-container">
+      <!-- Columna Izquierda -->
+      <section class="columna columna-lateral">
+        <h3>Panel Lateral</h3>
+      </section>
+
+      <!-- Columna Central (Dividida en 2 bloques) -->
+      <section class="columna-doble">
+        <div class="sub-columna bloque-superior"></div>
+        <div class="sub-columna bloque-inferior"></div>
+      </section>
+
+      <!-- Columna Derecha -->
+      <section class="columna columna-lateral">
+        <h3>Panel Lateral</h3>
+      </section>
+    </main>
+
+    <!-- Menu Inferior -->
+    <footer class="menu-inferior">
+      <button id="btn-suscripciones">SUSCRIPCIONES</button>
+      <button id="btn-notificaciones">Notificaciones <span id="badge-notif"></span></button>
+      <button id="btn-conocenos">CONÓCENOS</button>
+    </footer>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. VISTA PANEL PRIVADO DE USUARIO          -->
+  <!-- ========================================== -->
+  <div id="vista-panel-usuario" class="vista">
+    <div class="panel-usuario-card">
+      <div class="panel-superior">
+        <button id="panel-usuario-back" class="btn-back">← Atrás</button>
+        <div class="panel-sesion">
+          <span class="estado-sesion">Sesión activa</span>
+          <a href="../PHP/logout.php" class="btn-cancelar btn-salir">Cerrar sesión</a>
+        </div>
+      </div>
+
+      <div class="panel-cabecera">
+        <div class="panel-usuario-datos">
+          <img src="LogoDefinitivo-removebg-preview.png" alt="Logo TPearl" class="panel-logo">
+          <div>
+            <h2>Panel de <span id="panel-user-nombre">-</span></h2>
+            <p>DNI: <strong id="panel-user-dni">-</strong> · Email: <strong id="panel-user-email">-</strong></p>
+          </div>
+        </div>
+
+        <div class="panel-licencia">
+          <small>PLAN ACTUAL</small>
+          <strong id="panel-user-plan">Ninguno</strong>
+          <span id="panel-user-fecha">-</span>
+        </div>
+      </div>
+
+      <div class="panel-cuerpo">
+        <div class="perfil-box">
+          <div class="fila-titulo">
+            <h4>Mis Equipos</h4>
+            <span class="etiqueta" id="panel-contador-equipos">0 equipos</span>
+          </div>
+
+          <div id="lista-equipos-privados" class="lista-equipos"></div>
+
+          <form action="../PHP/panel_acciones.php" method="POST" class="form-equipo">
+            <input type="hidden" name="accion" value="agregar_equipo">
+            <input type="text" name="nombre_equipo" required placeholder="Nombre del equipo">
+            <select name="sistema_operativo">
+              <option value="Windows 11">Windows 11</option>
+              <option value="Windows Server">Windows Server</option>
+              <option value="Linux">Linux</option>
+              <option value="macOS">macOS</option>
+            </select>
+            <button type="submit" class="btn-submit">Añadir</button>
+          </form>
+        </div>
+
+        <div class="perfil-box">
+          <h4>Acciones de Cuenta</h4>
+          <p><strong>Estado de suscripción:</strong> <span id="panel-estado-sub-texto">Inactiva</span></p>
+          <div class="acciones-vertical">
+            <button type="button" id="btn-panel-ir-planes" class="btn-header">Cambiar Plan</button>
+            <button type="button" id="btn-panel-ir-perfil" class="btn-header btn-secundario">Ver Perfil</button>
+            <a href="../PHP/logout.php" class="btn-cancelar">Cerrar Sesión</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2B. VISTA PANEL DE ADMINISTRACIÓN          -->
+  <!-- ========================================== -->
+  <div id="vista-admin" class="vista">
+    <div class="panel-usuario-card admin-container">
+      <div class="panel-superior">
+        <button id="admin-back" class="btn-back">← Atrás</button>
+        <div class="panel-sesion">
+          <span class="estado-sesion">Modo Administrador</span>
+          <button type="button" id="btn-admin-ir-panel-usuario" class="btn-header btn-secundario">Vista Cliente</button>
+          <a href="../PHP/logout.php" class="btn-cancelar btn-salir">Cerrar sesión</a>
+        </div>
+      </div>
+
+      <div class="panel-cabecera">
+        <div class="panel-usuario-datos">
+          <img src="LogoDefinitivo-removebg-preview.png" alt="Logo TPearl" class="panel-logo">
+          <div>
+            <h2>Centro de Control — Administración</h2>
+            <p>Administrador activo: <strong id="admin-nombre-activo">-</strong> (<span id="admin-email-activo">-</span>)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Resumen Global -->
+      <div class="admin-kpis">
+        <div class="admin-kpi-card">
+          <small>USUARIOS REGISTRADOS</small>
+          <strong id="kpi-clientes">0</strong>
+        </div>
+        <div class="admin-kpi-card">
+          <small>EQUIPOS PROTEGIDOS</small>
+          <strong id="kpi-equipos">0</strong>
+        </div>
+        <div class="admin-kpi-card">
+          <small>SUSCRIPCIONES ACTIVAS</small>
+          <strong id="kpi-subs">0</strong>
+        </div>
+        <div class="admin-kpi-card">
+          <small>ALERTAS / ATAQUES</small>
+          <strong id="kpi-ataques">0</strong>
+        </div>
+      </div>
+
+      <!-- Enviar Alerta / Notificación -->
+      <div class="perfil-box">
+        <h4>Emitir Alerta de Seguridad</h4>
+        <form action="../PHP/admin_acciones.php" method="POST" class="form-equipo">
+          <input type="hidden" name="accion" value="enviar_alerta">
+          <select name="destinatario" id="admin-select-destinatario">
+            <option value="TODOS">Todos los usuarios</option>
+          </select>
+          <input type="text" name="mensaje" required placeholder="Escribe el mensaje de alerta o aviso...">
+          <button type="submit" class="btn-submit">Enviar Alerta</button>
+        </form>
+      </div>
+
+      <!-- Gestión de Usuarios -->
+      <div class="perfil-box">
+        <div class="fila-titulo">
+          <h4>Gestión de Usuarios y Roles</h4>
+          <span class="etiqueta" id="admin-contador-clientes">0 usuarios</span>
+        </div>
+        <div class="admin-tabla-wrapper">
+          <table class="admin-tabla">
+            <thead>
+              <tr>
+                <th>DNI</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Plan</th>
+                <th>Rol</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tabla-clientes"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Gestión de Dispositivos Globales -->
+      <div class="perfil-box">
+        <div class="fila-titulo">
+          <h4>Dispositivos Registrados en el Sistema</h4>
+          <span class="etiqueta" id="admin-contador-equipos">0 equipos</span>
+        </div>
+        <div class="admin-tabla-wrapper">
+          <table class="admin-tabla">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Propietario</th>
+                <th>Equipo</th>
+                <th>Sistema</th>
+                <th>Última conexión</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tabla-equipos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. VISTA INICIO DE SESION                  -->
+  <!-- ========================================== -->
+  <div id="vista-login" class="vista">
+    <div class="login-card">
+      <button id="login-back" class="btn-back">← Atrás</button>
+      <h2>INICIO DE SESIÓN</h2>
+      <form id="form-login" action="../PHP/login.php" method="POST">
+        <div class="form-group">
+          <label for="login-email">Correo electrónico:</label>
+          <input type="email" id="login-email" name="email" required placeholder="">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña:</label>
+          <input type="password" id="login-password" name="password" required placeholder="">
+        </div>
+        <button type="submit" class="btn-submit">Entrar</button>
+      </form>
+      <p class="form-footer">
+        ¿No tienes cuenta? <a href="#" id="go-to-register">Regístrate aquí</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 4. VISTA REGISTRARSE                       -->
+  <!-- ========================================== -->
+  <div id="vista-register" class="vista">
+    <div class="register-card">
+      <button id="register-back" class="btn-back">← Atrás</button>
+      <h2>REGISTRARSE</h2>
+      <form id="form-register" action="../PHP/registro.php" method="POST">
+        <div class="form-group">
+          <label for="reg-dni">DNI / NIF:</label>
+          <input type="text" id="reg-dni" name="dni" required placeholder="">
+        </div>
+        <div class="form-group">
+          <label for="reg-name">Nombre completo:</label>
+          <input type="text" id="reg-name" name="nombre" required placeholder="">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Correo electrónico:</label>
+          <input type="email" id="reg-email" name="email" required placeholder="">
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Contraseña:</label>
+          <input type="password" id="reg-password" name="password" required placeholder="">
+        </div>
+        <button type="submit" class="btn-submit">Crear cuenta</button>
+      </form>
+      <p class="form-footer">
+        ¿Ya tienes cuenta? <a href="#" id="go-to-login">Inicia sesión aquí</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 5. VISTA PLAN SUSCRIPCIONES                -->
+  <!-- ========================================== -->
+  <div id="vista-suscripciones" class="vista">
+    <div class="suscripciones-container">
+      <button id="suscripciones-back" class="btn-back">← Atrás</button>
+      <h2>PLANES DE SUSCRIPCIÓN</h2>
+      <div class="planes-container">
+        
+        <form action="../PHP/suscribirse.php" method="POST" class="plan-card" data-plan="BÁSICO" data-precio="9.99€ / mes">
+          <input type="hidden" name="accion" value="suscribir">
+          <input type="hidden" name="id_tarifa" value="1">
+          <input type="hidden" name="titular_tarjeta" value="">
+          <input type="hidden" name="ultimos_digitos" value="">
+          <h3>BÁSICO</h3>
+          <p class="precio">9.99€ / mes</p>
+          <button type="submit" class="btn-suscribirse">Suscribirse</button>
+        </form>
+
+        <form action="../PHP/suscribirse.php" method="POST" class="plan-card destacado" data-plan="PREMIUM" data-precio="19.99€ / mes">
+          <input type="hidden" name="accion" value="suscribir">
+          <input type="hidden" name="id_tarifa" value="2">
+          <input type="hidden" name="titular_tarjeta" value="">
+          <input type="hidden" name="ultimos_digitos" value="">
+          <h3>PREMIUM</h3>
+          <p class="precio">19.99€ / mes</p>
+          <button type="submit" class="btn-suscribirse">Suscribirse</button>
+        </form>
+
+        <form action="../PHP/suscribirse.php" method="POST" class="plan-card" data-plan="EMPRESA" data-precio="29.99€ / mes">
+          <input type="hidden" name="accion" value="suscribir">
+          <input type="hidden" name="id_tarifa" value="3">
+          <input type="hidden" name="titular_tarjeta" value="">
+          <input type="hidden" name="ultimos_digitos" value="">
+          <h3>EMPRESA</h3>
+          <p class="precio">29.99€ / mes</p>
+          <button type="submit" class="btn-suscribirse">Suscribirse</button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- VENTANA EMERGENTE PASARELA DE PAGO         -->
+  <!-- ========================================== -->
+  <div id="modal-pago" class="modal-pago-overlay" aria-hidden="true">
+    <div class="modal-pago-card">
+      <div class="modal-pago-header">
+        <div>
+          <span class="etiqueta">PAGO SEGURO SSL</span>
+          <h3>Pasarela de Pago</h3>
+        </div>
+        <div class="modal-pago-resumen">
+          <strong id="pago-plan-nombre">PLAN</strong>
+          <span id="pago-plan-precio">0.00€ / mes</span>
+        </div>
+      </div>
+
+      <form id="form-pago-tarjeta" autocomplete="off">
+        <div class="form-group">
+          <label for="tarjeta-titular">Titular de la tarjeta:</label>
+          <input type="text" id="tarjeta-titular" autocomplete="off" required placeholder="Nombre y apellidos">
+        </div>
+
+        <div class="form-group">
+          <label for="tarjeta-numero">Número de tarjeta:</label>
+          <input type="text" id="tarjeta-numero" inputmode="numeric" maxlength="19" autocomplete="off" required placeholder="0000 0000 0000 0000">
+        </div>
+
+        <div class="pago-fila-doble">
+          <div class="form-group">
+            <label for="tarjeta-caducidad">Caducidad (MM/AA):</label>
+            <input type="text" id="tarjeta-caducidad" inputmode="numeric" maxlength="5" autocomplete="off" required placeholder="MM/AA">
+          </div>
+
+          <div class="form-group">
+            <label for="tarjeta-cvv">Código CVV:</label>
+            <input type="password" id="tarjeta-cvv" inputmode="numeric" maxlength="4" autocomplete="new-password" required placeholder="123">
+          </div>
+        </div>
+
+        <p id="pago-error-msg" class="pago-error"></p>
+
+        <div class="modal-pago-botones">
+          <button type="button" id="btn-cancelar-pago" class="btn-cancelar">Cancelar</button>
+          <button type="submit" id="btn-aceptar-pago" class="btn-submit">Aceptar y Pagar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 6. VISTA PERFIL                            -->
+  <!-- ========================================== -->
+  <div id="vista-perfil" class="vista">
+    <div class="perfil-card">
+      <button id="perfil-back" class="btn-back">← Atrás</button>
+      <h2>MI PERFIL</h2>
+
+      <div class="perfil-header">
+        <div class="avatar-placeholder">
+          <img id="profile-avatar-img" src="LogoDefinitivo-removebg-preview.png" alt="Avatar TPearl" class="avatar-logo" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+        </div>
+        <div class="user-main-info">
+          <h3 id="profile-name">-</h3>
+          <span id="profile-status" class="status-badge inactiva">Sin sesión activa</span>
+
+          <form id="form-foto-perfil" action="../PHP/subir_foto.php" method="POST" enctype="multipart/form-data" style="display: none; margin-top: 10px;">
+            <label for="input-foto-perfil" class="btn-header btn-secundario" style="cursor: pointer; display: inline-block; font-size: 0.85rem;">
+              Cambiar foto de perfil
+            </label>
+            <input type="file" id="input-foto-perfil" name="foto_perfil" accept="image/png, image/jpeg, image/webp" style="display: none;">
+          </form>
+        </div>
+      </div>
+
+      <div class="perfil-sections">
+        <div class="perfil-box">
+          <h4>Datos Personales</h4>
+          <p><strong>DNI / NIF:</strong> <span id="profile-dni">-</span></p>
+          <p><strong>Nombre completo:</strong> <span id="profile-fullname">-</span></p>
+          <p><strong>Correo electrónico:</strong> <span id="profile-email">-</span></p>
+        </div>
+
+        <div class="perfil-box">
+          <h4>Suscripción y Tarifa</h4>
+          <p><strong>Plan actual:</strong> <span id="profile-plan">Ninguno</span></p>
+          <div id="contenedor-cancelar-sub"></div>
+        </div>
+      </div>
+
+      <div class="perfil-actions" id="contenedor-acciones-perfil"></div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 7. VISTA CONÓCENOS                         -->
+  <!-- ========================================== -->
+  <div id="vista-conocenos" class="vista">
+    <div class="conocenos-card">
+      <button id="conocenos-back" class="btn-back">← Atrás</button>
+      <h2>CONÓCENOS</h2>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 8. VISTA NOTIFICACIONES                    -->
+  <!-- ========================================== -->
+  <div id="vista-notificaciones" class="vista">
+    <div class="notificaciones-card">
+      <button id="notificaciones-back" class="btn-back">← Atrás</button>
+      <h2>NOTIFICACIONES</h2>
+      <div class="notificaciones-list" id="lista-notificaciones">
+        <p>No tienes notificaciones pendientes.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="pagina-web-java.js?v=8"></script>
+</body>
+</html>
+==> HTML/pagina-web-java.js <==
+document.addEventListener('DOMContentLoaded', () => {
+  const vistas = {
+    principal: document.getElementById('vista-principal'),
+    panelUsuario: document.getElementById('vista-panel-usuario'),
+    admin: document.getElementById('vista-admin'),
+    login: document.getElementById('vista-login'),
+    register: document.getElementById('vista-register'),
+    suscripciones: document.getElementById('vista-suscripciones'),
+    perfil: document.getElementById('vista-perfil'),
+    conocenos: document.getElementById('vista-conocenos'),
+    notificaciones: document.getElementById('vista-notificaciones')
+  };
+
+  const AVATAR_DEFECTO = 'LogoDefinitivo-removebg-preview.png';
+  let usuarioLogueado = false;
+  let esAdmin = false;
+  let notificaciones = [];
+
+  function mostrarVista(nombreVista) {
+    Object.values(vistas).forEach(vista => {
+      if (vista) vista.classList.remove('active');
+    });
+
+    if ((nombreVista === 'panelUsuario' || nombreVista === 'admin') && !usuarioLogueado) {
+      document.body.classList.remove('modo-panel-usuario');
+      if (vistas.login) vistas.login.classList.add('active');
+      return;
+    }
+
+    if (nombreVista === 'admin' && !esAdmin) {
+      nombreVista = 'panelUsuario';
+    }
+
+    if ((nombreVista === 'panelUsuario' || nombreVista === 'admin') && usuarioLogueado) {
+      document.body.classList.add('modo-panel-usuario');
+    } else {
+      document.body.classList.remove('modo-panel-usuario');
+    }
+
+    if (nombreVista === 'admin' && esAdmin) {
+      cargarDatosAdmin();
+    }
+
+    if (vistas[nombreVista]) {
+      vistas[nombreVista].classList.add('active');
+    }
+  }
+
+  const btnLoginReg = document.getElementById('btn-login-reg');
+  if (btnLoginReg) btnLoginReg.addEventListener('click', () => mostrarVista('login'));
+
+  const btnPerfil = document.getElementById('btn-perfil');
+  if (btnPerfil) btnPerfil.addEventListener('click', () => mostrarVista('perfil'));
+
+  const btnSuscripciones = document.getElementById('btn-suscripciones');
+  if (btnSuscripciones) btnSuscripciones.addEventListener('click', () => mostrarVista('suscripciones'));
+
+  const btnNotificaciones = document.getElementById('btn-notificaciones');
+  if (btnNotificaciones) btnNotificaciones.addEventListener('click', () => mostrarVista('notificaciones'));
+
+  const btnConocenos = document.getElementById('btn-conocenos');
+  if (btnConocenos) btnConocenos.addEventListener('click', () => mostrarVista('conocenos'));
+
+  const btnPanelBack = document.getElementById('panel-usuario-back');
+  if (btnPanelBack) btnPanelBack.addEventListener('click', () => mostrarVista('principal'));
+
+  const btnAdminBack = document.getElementById('admin-back');
+  if (btnAdminBack) btnAdminBack.addEventListener('click', () => mostrarVista('principal'));
+
+  const btnAdminIrPanelUsuario = document.getElementById('btn-admin-ir-panel-usuario');
+  if (btnAdminIrPanelUsuario) btnAdminIrPanelUsuario.addEventListener('click', () => mostrarVista('panelUsuario'));
+
+  const btnLoginBack = document.getElementById('login-back');
+  if (btnLoginBack) btnLoginBack.addEventListener('click', () => mostrarVista('principal'));
+
+  const btnRegisterBack = document.getElementById('register-back');
+  if (btnRegisterBack) btnRegisterBack.addEventListener('click', () => mostrarVista('login'));
+
+  const btnSuscripcionesBack = document.getElementById('suscripciones-back');
+  if (btnSuscripcionesBack) btnSuscripcionesBack.addEventListener('click', () => mostrarVista('principal'));
+
+  const btnPerfilBack = document.getElementById('perfil-back');
+  if (btnPerfilBack) btnPerfilBack.addEventListener('click', () => mostrarVista('principal'));
+
+  const btnConocenosBack = document.getElementById('conocenos-back');
+  if (btnConocenosBack) btnConocenosBack.addEventListener('click', () => mostrarVista('principal'));
+
+  const btnNotificacionesBack = document.getElementById('notificaciones-back');
+  if (btnNotificacionesBack) {
+    btnNotificacionesBack.addEventListener('click', () => {
+      if (usuarioLogueado && notificaciones.some(n => Number(n.leida) === 0)) {
+        fetch('../PHP/notificaciones.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'accion=marcar_leidas'
+        })
+          .then(res => res.json())
+          .then(resp => {
+            if (resp.ok) {
+              notificaciones = notificaciones.map(n => ({ ...n, leida: 1 }));
+              renderizarNotificaciones();
+            }
+          })
+          .catch(err => console.error('Error al marcar notificaciones como leídas:', err));
+      }
+      mostrarVista('principal');
+    });
+  }
+
+  const linkGoRegister = document.getElementById('go-to-register');
+  if (linkGoRegister) {
+    linkGoRegister.addEventListener('click', (e) => {
+      e.preventDefault();
+      mostrarVista('register');
+    });
+  }
+
+  const linkGoLogin = document.getElementById('go-to-login');
+  if (linkGoLogin) {
+    linkGoLogin.addEventListener('click', (e) => {
+      e.preventDefault();
+      mostrarVista('login');
+    });
+  }
+
+  const btnPanelPlanes = document.getElementById('btn-panel-ir-planes');
+  if (btnPanelPlanes) btnPanelPlanes.addEventListener('click', () => mostrarVista('suscripciones'));
+
+  const btnPanelPerfil = document.getElementById('btn-panel-ir-perfil');
+  if (btnPanelPerfil) btnPanelPerfil.addEventListener('click', () => mostrarVista('perfil'));
+
+  const inputFotoPerfil = document.getElementById('input-foto-perfil');
+  const formFotoPerfil = document.getElementById('form-foto-perfil');
+  if (inputFotoPerfil && formFotoPerfil) {
+    inputFotoPerfil.addEventListener('change', () => {
+      if (inputFotoPerfil.files.length > 0) {
+        formFotoPerfil.submit();
+      }
+    });
+  }
+
+  const modalPago = document.getElementById('modal-pago');
+  const formPagoTarjeta = document.getElementById('form-pago-tarjeta');
+  const btnCancelarPago = document.getElementById('btn-cancelar-pago');
+  const inputTitular = document.getElementById('tarjeta-titular');
+  const inputNumero = document.getElementById('tarjeta-numero');
+  const inputCaducidad = document.getElementById('tarjeta-caducidad');
+  const inputCvv = document.getElementById('tarjeta-cvv');
+  const pagoErrorMsg = document.getElementById('pago-error-msg');
+  let formularioPlanSeleccionado = null;
+
+  if (inputNumero) {
+    inputNumero.addEventListener('input', (e) => {
+      const digitos = e.target.value.replace(/\D/g, '').slice(0, 16);
+      e.target.value = digitos.replace(/(.{4})/g, '$1 ').trim();
+    });
+  }
+
+  if (inputCaducidad) {
+    inputCaducidad.addEventListener('input', (e) => {
+      const digitos = e.target.value.replace(/\D/g, '').slice(0, 4);
+      e.target.value = digitos.length >= 3 ? digitos.slice(0, 2) + '/' + digitos.slice(2) : digitos;
+    });
+  }
+
+  if (inputCvv) {
+    inputCvv.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+    });
+  }
+
+  document.querySelectorAll('#vista-suscripciones form.plan-card').forEach(formPlan => {
+    formPlan.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!usuarioLogueado) {
+        alert('Debes iniciar sesión primero para contratar una suscripción.');
+        mostrarVista('login');
+        return;
+      }
+      formularioPlanSeleccionado = formPlan;
+      const nombrePlan = formPlan.dataset.plan || formPlan.querySelector('h3')?.textContent || '';
+      const precioPlan = formPlan.dataset.precio || formPlan.querySelector('.precio')?.textContent || '';
+      document.getElementById('pago-plan-nombre').textContent = 'PLAN ' + nombrePlan;
+      document.getElementById('pago-plan-precio').textContent = precioPlan;
+      formPagoTarjeta.reset();
+      pagoErrorMsg.textContent = '';
+      modalPago.classList.add('activo');
+    });
+  });
+
+  if (btnCancelarPago) {
+    btnCancelarPago.addEventListener('click', () => {
+      formularioPlanSeleccionado = null;
+      modalPago.classList.remove('activo');
+    });
+  }
+
+  if (modalPago) {
+    modalPago.addEventListener('click', (e) => {
+      if (e.target === modalPago) {
+        formularioPlanSeleccionado = null;
+        modalPago.classList.remove('activo');
+      }
+    });
+  }
+
+  if (formPagoTarjeta) {
+    formPagoTarjeta.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!formularioPlanSeleccionado) return;
+
+      const titularLimpio = inputTitular.value.trim();
+      const digitosLimpios = inputNumero.value.replace(/\s+/g, '');
+
+      if (titularLimpio.length < 3) {
+        pagoErrorMsg.textContent = 'Introduce el nombre del titular de la tarjeta.';
+        return;
+      }
+      if (digitosLimpios.length < 16) {
+        pagoErrorMsg.textContent = 'Introduce los 16 dígitos de la tarjeta.';
+        return;
+      }
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(inputCaducidad.value.trim())) {
+        pagoErrorMsg.textContent = 'Caducidad inválida (MM/AA).';
+        return;
+      }
+      if (inputCvv.value.trim().length < 3) {
+        pagoErrorMsg.textContent = 'CVV inválido.';
+        return;
+      }
+
+      const ultimos4 = digitosLimpios.slice(-4);
+      const campoTitular = formularioPlanSeleccionado.querySelector('input[name="titular_tarjeta"]');
+      const campoDigitos = formularioPlanSeleccionado.querySelector('input[name="ultimos_digitos"]');
+      if (campoTitular) campoTitular.value = titularLimpio;
+      if (campoDigitos) campoDigitos.value = ultimos4;
+
+      const formAEnviar = formularioPlanSeleccionado;
+      modalPago.classList.remove('activo');
+      formAEnviar.submit();
+    });
+  }
+
+  function renderizarNotificaciones() {
+    const lista = document.getElementById('lista-notificaciones');
+    const badge = document.getElementById('badge-notif');
+    if (!lista || !badge) return;
+
+    const noLeidas = notificaciones.filter(n => Number(n.leida) === 0).length;
+    badge.textContent = noLeidas > 0 ? noLeidas : '';
+
+    if (notificaciones.length === 0) {
+      lista.innerHTML = '<p>No tienes notificaciones pendientes.</p>';
+      return;
+    }
+
+    lista.innerHTML = notificaciones.map(n => {
+      const esNueva = Number(n.leida) === 0;
+      return `
+        <div class="notificacion-item" style="${esNueva ? 'border-left: 4px solid #ff9800; background: rgba(255, 152, 0, 0.08);' : 'opacity: 0.75;'}">
+          <div>${esNueva ? '<strong>● </strong>' : ''}${n.mensaje}</div>
+          <span class="notificacion-fecha">${n.fecha}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderizarEquiposPrivados(equipos) {
+    const contenedor = document.getElementById('lista-equipos-privados');
+    const contador = document.getElementById('panel-contador-equipos');
+    if (!contenedor) return;
+
+    const lista = Array.isArray(equipos) ? equipos : [];
+    if (contador) {
+      contador.textContent = `${lista.length} ${lista.length === 1 ? 'equipo' : 'equipos'}`;
+    }
+
+    if (lista.length === 0) {
+      contenedor.innerHTML = '<p>No tienes equipos vinculados todavía.</p>';
+      return;
+    }
+
+    contenedor.innerHTML = lista.map(eq => `
+      <div class="equipo-item">
+        <div class="equipo-info">
+          <strong>${eq.nombre_equipo}</strong>
+          <small>${eq.sistema_operativo} · Estado: ${eq.estado}</small>
+        </div>
+        <form action="../PHP/panel_acciones.php" method="POST">
+          <input type="hidden" name="accion" value="eliminar_equipo">
+          <input type="hidden" name="id_equipo" value="${eq.id_equipo}">
+          <button type="submit" class="btn-eliminar-equipo">Eliminar</button>
+        </form>
+      </div>
+    `).join('');
+  }
+
+  function cargarDatosAdmin() {
+    fetch('../PHP/admin_datos.php')
+      .then(res => res.json())
+      .then(data => {
+        if (!data.autorizado) return;
+
+        document.getElementById('kpi-clientes').textContent = data.resumen.total_clientes;
+        document.getElementById('kpi-equipos').textContent = data.resumen.total_equipos;
+        document.getElementById('kpi-subs').textContent = data.resumen.subs_activas;
+        document.getElementById('kpi-ataques').textContent = data.resumen.total_ataques;
+
+        const clientes = Array.isArray(data.clientes) ? data.clientes : [];
+        const equipos = Array.isArray(data.equipos) ? data.equipos : [];
+
+        document.getElementById('admin-contador-clientes').textContent = `${clientes.length} usuarios`;
+        document.getElementById('admin-contador-equipos').textContent = `${equipos.length} equipos`;
+
+        const selectDest = document.getElementById('admin-select-destinatario');
+        if (selectDest) {
+          selectDest.innerHTML = '<option value="TODOS">Todos los usuarios</option>' +
+            clientes.map(c => `<option value="${c.dni}">${c.nombre} (${c.email})</option>`).join('');
+        }
+
+        const tbodyClientes = document.getElementById('admin-tabla-clientes');
+        if (tbodyClientes) {
+          tbodyClientes.innerHTML = clientes.map(c => {
+            const nuevoRol = c.rol === 'admin' ? 'cliente' : 'admin';
+            const textoRolBtn = c.rol === 'admin' ? 'Hacer Cliente' : 'Hacer Admin';
+            return `
+              <tr>
+                <td><strong>${c.dni}</strong></td>
+                <td>${c.nombre}</td>
+                <td>${c.email}</td>
+                <td>${c.plan_actual}</td>
+                <td><span class="badge-rol ${c.rol}">${c.rol.toUpperCase()}</span></td>
+                <td class="admin-acciones-celda">
+                  <form action="../PHP/admin_acciones.php" method="POST">
+                    <input type="hidden" name="accion" value="cambiar_rol">
+                    <input type="hidden" name="dni" value="${c.dni}">
+                    <input type="hidden" name="nuevo_rol" value="${nuevoRol}">
+                    <button type="submit" class="btn-mini">${textoRolBtn}</button>
+                  </form>
+                  <form action="../PHP/admin_acciones.php" method="POST" onsubmit="return confirm('¿Eliminar este usuario y todos sus datos?');">
+                    <input type="hidden" name="accion" value="eliminar_cliente">
+                    <input type="hidden" name="dni" value="${c.dni}">
+                    <button type="submit" class="btn-mini btn-mini-peligro">Eliminar</button>
+                  </form>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        const tbodyEquipos = document.getElementById('admin-tabla-equipos');
+        if (tbodyEquipos) {
+          if (equipos.length === 0) {
+            tbodyEquipos.innerHTML = '<tr><td colspan="6">No hay equipos registrados.</td></tr>';
+          } else {
+            tbodyEquipos.innerHTML = equipos.map(eq => `
+              <tr>
+                <td>#${eq.id_dispositivo}</td>
+                <td>${eq.propietario || eq.dni}</td>
+                <td><strong>${eq.nombre_equipo}</strong></td>
+                <td>${eq.sistema_operativo}</td>
+                <td>${eq.inicio_sesion || '-'}</td>
+                <td>
+                  <form action="../PHP/admin_acciones.php" method="POST" onsubmit="return confirm('¿Eliminar este dispositivo?');">
+                    <input type="hidden" name="accion" value="eliminar_equipo">
+                    <input type="hidden" name="id_dispositivo" value="${eq.id_dispositivo}">
+                    <button type="submit" class="btn-mini btn-mini-peligro">Eliminar</button>
+                  </form>
+                </td>
+              </tr>
+            `).join('');
+          }
+        }
+      })
+      .catch(err => console.error('Error al cargar datos de administración:', err));
+  }
+
+  function cargarEstadoSesion() {
+    fetch('../PHP/perfil_datos.php')
+      .then(response => response.json())
+      .then(data => {
+        usuarioLogueado = Boolean(data.logueado);
+        esAdmin = usuarioLogueado && data.rol === 'admin';
+
+        const contAuth = document.getElementById('contenedor-btn-auth');
+        const contPanel = document.getElementById('contenedor-btn-panel');
+        const contAccionesPerfil = document.getElementById('contenedor-acciones-perfil');
+        const contCancelarSub = document.getElementById('contenedor-cancelar-sub');
+        const badgeStatus = document.getElementById('profile-status');
+        const avatarImg = document.getElementById('profile-avatar-img');
+
+        if (usuarioLogueado) {
+          if (contPanel) {
+            contPanel.innerHTML = esAdmin
+              ? `<button type="button" id="btn-abrir-admin" class="btn-header btn-panel-destacado">Panel Admin</button>`
+              : `<button type="button" id="btn-abrir-panel" class="btn-header btn-panel-destacado">Mi Panel</button>`;
+
+            if (esAdmin) {
+              document.getElementById('btn-abrir-admin').addEventListener('click', () => mostrarVista('admin'));
+            } else {
+              document.getElementById('btn-abrir-panel').addEventListener('click', () => mostrarVista('panelUsuario'));
+            }
+          }
+
+          if (contAuth) {
+            contAuth.innerHTML = `<a href="../PHP/logout.php" class="btn-header">Cerrar Sesión</a>`;
+          }
+
+          document.getElementById('profile-name').textContent = data.nombre;
+          document.getElementById('profile-dni').textContent = data.dni;
+          document.getElementById('profile-fullname').textContent = data.nombre;
+          document.getElementById('profile-email').textContent = data.email;
+          document.getElementById('profile-plan').textContent = data.plan_actual;
+
+          const adminNombre = document.getElementById('admin-nombre-activo');
+          const adminEmail = document.getElementById('admin-email-activo');
+          if (adminNombre) adminNombre.textContent = data.nombre;
+          if (adminEmail) adminEmail.textContent = data.email;
+
+          if (formFotoPerfil) formFotoPerfil.style.display = 'block';
+          if (avatarImg) {
+            avatarImg.src = data.foto_perfil
+              ? data.foto_perfil + '?t=' + Date.now()
+              : AVATAR_DEFECTO;
+          }
+
+          if (badgeStatus) {
+            badgeStatus.textContent = esAdmin ? 'Administrador Activo' : 'Sesión Activa';
+            badgeStatus.className = 'status-badge activa';
+          }
+
+          if (contAccionesPerfil) {
+            contAccionesPerfil.innerHTML = esAdmin
+              ? `
+                <button type="button" id="btn-perfil-ir-admin" class="btn-header btn-panel-destacado">Ir al Panel Admin</button>
+                <a href="../PHP/logout.php" class="btn-header">Cerrar Sesión</a>
+              `
+              : `
+                <button type="button" id="btn-perfil-ir-panel" class="btn-header btn-panel-destacado">Ir a Mi Panel</button>
+                <a href="../PHP/logout.php" class="btn-header">Cerrar Sesión</a>
+              `;
+
+            if (esAdmin) {
+              document.getElementById('btn-perfil-ir-admin').addEventListener('click', () => mostrarVista('admin'));
+            } else {
+              document.getElementById('btn-perfil-ir-panel').addEventListener('click', () => mostrarVista('panelUsuario'));
+            }
+          }
+
+          if (contCancelarSub) {
+            if (data.tiene_suscripcion) {
+              contCancelarSub.innerHTML = `
+                <form action="../PHP/suscribirse.php" method="POST" style="margin-top: 10px;">
+                  <input type="hidden" name="accion" value="cancelar">
+                  <button type="submit" class="btn-cancelar">Cancelar Suscripción</button>
+                </form>
+              `;
+            } else {
+              contCancelarSub.innerHTML = '';
+            }
+          }
+
+          document.getElementById('panel-user-nombre').textContent = data.nombre;
+          document.getElementById('panel-user-dni').textContent = data.dni;
+          document.getElementById('panel-user-email').textContent = data.email;
+          document.getElementById('panel-user-plan').textContent = data.plan_actual;
+          document.getElementById('panel-user-fecha').textContent = data.fecha_suscripcion
+            ? `Activa desde ${data.fecha_suscripcion}`
+            : 'Sin suscripción activa';
+          document.getElementById('panel-estado-sub-texto').textContent = data.tiene_suscripcion ? 'Activa' : 'Inactiva';
+
+          renderizarEquiposPrivados(data.equipos);
+
+          notificaciones = Array.isArray(data.notificaciones) ? data.notificaciones : [];
+          renderizarNotificaciones();
+
+          const params = new URLSearchParams(window.location.search);
+          const vistaParam = params.get('vista');
+          if (vistaParam === 'admin' && esAdmin) {
+            mostrarVista('admin');
+            window.history.replaceState({}, document.title, window.location.pathname);
+          } else if (vistaParam === 'panel' || vistaParam === 'admin') {
+            mostrarVista('panelUsuario');
+            window.history.replaceState({}, document.title, window.location.pathname);
+          } else if (vistaParam === 'perfil') {
+            mostrarVista('perfil');
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        } else {
+          esAdmin = false;
+          document.body.classList.remove('modo-panel-usuario');
+
+          if (formFotoPerfil) formFotoPerfil.style.display = 'none';
+          if (avatarImg) avatarImg.src = AVATAR_DEFECTO;
+
+          notificaciones = [];
+          renderizarNotificaciones();
+
+          if (contPanel) contPanel.innerHTML = '';
+          if (contAuth) {
+            contAuth.innerHTML = `<button id="btn-login-reg" class="btn-header">Inicio sesión/Registrarse</button>`;
+            document.getElementById('btn-login-reg').addEventListener('click', () => mostrarVista('login'));
+          }
+
+          if (badgeStatus) {
+            badgeStatus.textContent = 'Sin sesión activa';
+            badgeStatus.className = 'status-badge inactiva';
+          }
+
+          if (contAccionesPerfil) contAccionesPerfil.innerHTML = '';
+          if (contCancelarSub) contCancelarSub.innerHTML = '';
+        }
+      })
+      .catch(error => console.error('Error al cargar los datos de sesión:', error));
+  }
+
+  cargarEstadoSesion();
+});
+==> PHP/admin_acciones.php <==
+<?php
+require_once 'conexion.php';
+
+if (!isset($_SESSION['dni']) || ($_SESSION['rol'] ?? 'cliente') !== 'admin') {
+    $_SESSION['notificacion'] = 'Acceso denegado. Se requieren permisos de administrador.';
+    redirigir('../HTML/index.html');
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirigir('../HTML/index.html?vista=admin');
+}
+
+$accion = $_POST['accion'] ?? '';
+
+switch ($accion) {
+    case 'cambiar_rol':
+        $dniObjetivo = trim($_POST['dni'] ?? '');
+        $nuevoRol    = ($_POST['nuevo_rol'] ?? '') === 'admin' ? 'admin' : 'cliente';
+
+        if ($dniObjetivo === $_SESSION['dni'] && $nuevoRol !== 'admin') {
+            $_SESSION['notificacion'] = 'No puedes quitarte a ti mismo el rol de administrador.';
+        } elseif ($dniObjetivo !== '') {
+            $stmt = $pdo->prepare('UPDATE Cliente SET rol = ? WHERE dni = ?');
+            $stmt->execute([$nuevoRol, $dniObjetivo]);
+            $_SESSION['notificacion'] = "Rol de $dniObjetivo actualizado a $nuevoRol.";
+        }
+        break;
+
+    case 'eliminar_cliente':
+        $dniObjetivo = trim($_POST['dni'] ?? '');
+        if ($dniObjetivo === $_SESSION['dni']) {
+            $_SESSION['notificacion'] = 'No puedes eliminar tu propia cuenta de administrador.';
+        } elseif ($dniObjetivo !== '') {
+            $pdo->prepare('DELETE FROM Notificacion WHERE dni = ?')->execute([$dniObjetivo]);
+            $pdo->prepare('DELETE FROM Dispositivo WHERE dni = ?')->execute([$dniObjetivo]);
+            $pdo->prepare('DELETE FROM Suscripcion WHERE dni = ?')->execute([$dniObjetivo]);
+            $pdo->prepare('DELETE FROM Cliente WHERE dni = ?')->execute([$dniObjetivo]);
+            $_SESSION['notificacion'] = "Usuario $dniObjetivo y registros asociados eliminados.";
+        }
+        break;
+
+    case 'eliminar_equipo':
+        $idEquipo = (int)($_POST['id_dispositivo'] ?? 0);
+        if ($idEquipo > 0) {
+            $stmt = $pdo->prepare('DELETE FROM Dispositivo WHERE id_dispositivo = ?');
+            $stmt->execute([$idEquipo]);
+            $_SESSION['notificacion'] = "Dispositivo #$idEquipo eliminado del sistema.";
+        }
+        break;
+
+    case 'enviar_alerta':
+        $destinatario = trim($_POST['destinatario'] ?? 'TODOS');
+        $mensaje      = trim($_POST['mensaje'] ?? '');
+
+        if ($mensaje !== '') {
+            $textoAlerta = '[ALERTA ADMIN] ' . $mensaje;
+            if ($destinatario === 'TODOS') {
+                $dnis = $pdo->query('SELECT dni FROM Cliente')->fetchAll(PDO::FETCH_COLUMN);
+                foreach ($dnis as $dniDestino) {
+                    registrarNotificacion($pdo, $dniDestino, $textoAlerta);
+                }
+                $_SESSION['notif_ya_guardada'] = true;
+                $_SESSION['notificacion'] = 'Alerta enviada a todos los clientes (' . count($dnis) . ').';
+            } else {
+                registrarNotificacion($pdo, $destinatario, $textoAlerta);
+                $_SESSION['notif_ya_guardada'] = true;
+                $_SESSION['notificacion'] = "Alerta enviada al usuario $destinatario.";
+            }
+        }
+        break;
+}
+
+redirigir('../HTML/index.html?vista=admin');
+==> PHP/admin_datos.php <==
+<?php
+require_once 'conexion.php';
+header('Content-Type: application/json; charset=utf-8');
+
+if (!isset($_SESSION['dni']) || ($_SESSION['rol'] ?? 'cliente') !== 'admin') {
+    http_response_code(403);
+    echo json_encode(['autorizado' => false, 'mensaje' => 'Acceso denegado.']);
+    exit;
+}
+
+// 1. Clientes con su suscripción activa
+$stmtClientes = $pdo->query("
+    SELECT c.dni, c.nombre, c.email, c.rol,
+           COALESCE(t.plan, 'Sin plan') AS plan_actual,
+           s.estado AS estado_sub
+    FROM Cliente c
+    LEFT JOIN Suscripcion s ON c.dni = s.dni AND s.estado = 'Activa'
+    LEFT JOIN Tarifa t ON s.id_tarifa = t.id_tarifa
+    ORDER BY c.rol DESC, c.nombre ASC
+");
+$clientes = $stmtClientes->fetchAll();
+
+// 2. Todos los dispositivos registrados
+$stmtEquipos = $pdo->query("
+    SELECT d.id_dispositivo, d.dni, c.nombre AS propietario,
+           d.nombre_equipo, d.sistema_operativo, d.inicio_sesion
+    FROM Dispositivo d
+    LEFT JOIN Cliente c ON d.dni = c.dni
+    ORDER BY d.inicio_sesion DESC
+");
+$equipos = $stmtEquipos->fetchAll();
+
+// 3. Últimas alertas / logs de ataque (si existe la tabla Ataque_Log)
+$ataques = [];
+try {
+    $stmtAtaques = $pdo->query("SELECT * FROM Ataque_Log ORDER BY 1 DESC LIMIT 20");
+    $ataques = $stmtAtaques->fetchAll();
+} catch (PDOException $e) {
+    $ataques = [];
+}
+
+// 4. Estadísticas generales
+$totalClientes = count($clientes);
+$totalEquipos  = count($equipos);
+$subsActivas   = count(array_filter($clientes, fn($c) => $c['estado_sub'] === 'Activa'));
+
+echo json_encode([
+    'autorizado' => true,
+    'resumen' => [
+        'total_clientes' => $totalClientes,
+        'total_equipos'  => $totalEquipos,
+        'subs_activas'   => $subsActivas,
+        'total_ataques'  => count($ataques)
+    ],
+    'clientes' => $clientes,
+    'equipos'  => $equipos,
+    'ataques'  => $ataques
+]);
+==> PHP/conexion.example.php <==
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$host = '127.0.0.1';
+$db   = 'seguridad_db';
+$user = 'TU_USUARIO_MYSQL';
+$pass = 'TU_CONTRASENA_MYSQL';
+$charset = 'utf8mb4';
+
+==> PHP/conexion.php <==
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$host = '127.0.0.1';
+$db   = 'seguridad_db';
+$user = 'root';
+$pass = '';
+$charset = 'utf8mb4';
+
+$dsn = "mysql:host=$host;dbname=$db;charset=$charset";
+$options = [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES   => false,
+];
+
+try {
+    $pdo = new PDO($dsn, $user, $pass, $options);
+} catch (PDOException $e) {
+    die('Error de conexión con MariaDB.');
+}
+
+function registrarNotificacion(PDO $pdo, string $dni, string $mensaje): void {
+    if ($dni === '' || $mensaje === '') {
+        return;
+    }
+    try {
+        $stmt = $pdo->prepare('INSERT INTO Notificacion (dni, mensaje, leida, fecha) VALUES (?, ?, 0, NOW())');
+        $stmt->execute([$dni, $mensaje]);
+    } catch (PDOException $e) {
+        // Evitar interrumpir el flujo si ocurre un error de BD
+    }
+}
+
+function redirigir($ruta = '../HTML/index.html') {
+    global $pdo;
+    if (
+        isset($pdo, $_SESSION['dni'], $_SESSION['notificacion']) &&
+        $_SESSION['notificacion'] !== '' &&
+        empty($_SESSION['notif_ya_guardada'])
+    ) {
+        registrarNotificacion($pdo, $_SESSION['dni'], $_SESSION['notificacion']);
+    }
+    unset($_SESSION['notificacion'], $_SESSION['notif_ya_guardada']);
+    header("Location: $ruta");
+    exit;
+}
+==> PHP/login.php <==
+<?php
+require_once 'conexion.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirigir();
+}
+
+$email    = strtolower(trim($_POST['email'] ?? ''));
+$password = $_POST['password'] ?? '';
+
+if ($email === '' || $password === '') {
+    $_SESSION['notificacion'] = 'Introduce correo electrónico y contraseña.';
+    redirigir();
+}
+
+$stmt = $pdo->prepare('SELECT dni, nombre, email, password, rol FROM Cliente WHERE email = ? LIMIT 1');
+$stmt->execute([$email]);
+$cliente = $stmt->fetch();
+
+if (!$cliente || !password_verify($password, $cliente['password'])) {
+    $_SESSION['notificacion'] = 'Correo o contraseña incorrectos.';
+    redirigir();
+}
+
+try {
+    $upd = $pdo->prepare('UPDATE Dispositivo SET inicio_sesion = NOW() WHERE dni = ?');
+    $upd->execute([$cliente['dni']]);
+} catch (PDOException $e) {
+}
+
+$_SESSION['dni'] = $cliente['dni'];
+$_SESSION['nombre'] = $cliente['nombre'];
+$_SESSION['email'] = $cliente['email'];
+$_SESSION['rol'] = $cliente['rol'] ?? 'cliente';
+$_SESSION['notificacion'] = 'Sesión iniciada correctamente.';
+
+if ($_SESSION['rol'] === 'admin') {
+    redirigir('../HTML/index.html?vista=admin');
+}
+
+redirigir('../HTML/index.html?vista=panel');
+==> PHP/logout.php <==
+<?php
+require_once 'conexion.php';
+
+$_SESSION = [];
+if (ini_get('session.use_cookies')) {
+    $params = session_get_cookie_params();
+    setcookie(
+        session_name(),
+        '',
+        time() - 42000,
+        $params['path'],
+        $params['domain'],
+        $params['secure'],
+        $params['httponly']
+    );
+}
+session_destroy();
+
+redirigir('../HTML/index.html');
+==> PHP/notificaciones.php <==
+<?php
+require_once 'conexion.php';
+header('Content-Type: application/json; charset=utf-8');
+
+if (!isset($_SESSION['dni'])) {
+    echo json_encode(['ok' => false]);
+    exit;
+}
+
+$dni = $_SESSION['dni'];
+$accion = $_POST['accion'] ?? '';
+
+if ($accion === 'marcar_leidas') {
+    $stmt = $pdo->prepare('UPDATE Notificacion SET leida = 1 WHERE dni = ? AND leida = 0');
+    $stmt->execute([$dni]);
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+echo json_encode(['ok' => false]);
+==> PHP/panel_acciones.php <==
+<?php
+require_once 'conexion.php';
+
+if (!isset($_SESSION['dni']) || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirigir('../HTML/index.html');
+}
+
+$dni    = $_SESSION['dni'];
+$accion = $_POST['accion'] ?? '';
+
+$cols = $pdo->query('SHOW COLUMNS FROM Dispositivo')->fetchAll(PDO::FETCH_COLUMN);
+$colId = in_array('id_dispositivo', $cols) ? 'id_dispositivo' : (in_array('id_equipo', $cols) ? 'id_equipo' : 'id');
+
+if ($accion === 'agregar_equipo') {
+    $nombre = trim($_POST['nombre_equipo'] ?? '');
+    $so     = trim($_POST['sistema_operativo'] ?? '');
+
+    if ($nombre !== '' && $so !== '') {
+        if (in_array('estado', $cols)) {
+            $stmt = $pdo->prepare('INSERT INTO Dispositivo (dni, nombre_equipo, sistema_operativo, estado) VALUES (?, ?, ?, ?)');
+            $stmt->execute([$dni, $nombre, $so, 'Protegido']);
+        } else {
+            $stmt = $pdo->prepare('INSERT INTO Dispositivo (dni, nombre_equipo, sistema_operativo) VALUES (?, ?, ?)');
+            $stmt->execute([$dni, $nombre, $so]);
+        }
+        $_SESSION['notificacion'] = "Equipo '$nombre' ($so) añadido correctamente.";
+    }
+    redirigir('../HTML/index.html?vista=panel');
+}
+
+if ($accion === 'eliminar_equipo') {
+    $idEquipo = (int)($_POST['id_equipo'] ?? 0);
+    if ($idEquipo > 0) {
+        $stmt = $pdo->prepare("DELETE FROM Dispositivo WHERE {$colId} = ? AND dni = ?");
+        $stmt->execute([$idEquipo, $dni]);
+        $_SESSION['notificacion'] = 'Equipo eliminado de tu cuenta.';
+    }
+    redirigir('../HTML/index.html?vista=panel');
+}
+
+redirigir('../HTML/index.html?vista=panel');
+==> PHP/perfil_datos.php <==
+<?php
+require_once 'conexion.php';
+header('Content-Type: application/json; charset=utf-8');
+
+if (!isset($_SESSION['dni'])) {
+    echo json_encode(['logueado' => false]);
+    exit;
+}
+
+$dni = $_SESSION['dni'];
+
+$stmt = $pdo->prepare('SELECT dni, nombre, email, foto_perfil, rol FROM Cliente WHERE dni = ? LIMIT 1');
+$stmt->execute([$dni]);
+$cliente = $stmt->fetch();
+
+if (!$cliente) {
+    echo json_encode(['logueado' => false]);
+    exit;
+}
+
+$_SESSION['rol'] = $cliente['rol'] ?? 'cliente';
+
+$stmtSub = $pdo->prepare('
+    SELECT s.*, t.plan, t.precio
+    FROM Suscripcion s
+    LEFT JOIN Tarifa t ON s.id_tarifa = t.id_tarifa
+    WHERE s.dni = ?
+    ORDER BY s.fecha_inicio DESC
+    LIMIT 1
+');
+$stmtSub->execute([$dni]);
+$sub = $stmtSub->fetch();
+
+$stmtEq = $pdo->prepare('SELECT * FROM Dispositivo WHERE dni = ?');
+$stmtEq->execute([$dni]);
+$equiposRaw = $stmtEq->fetchAll();
+
+$equipos = array_map(function ($eq) {
+    return [
+        'id_equipo'         => $eq['id_dispositivo'] ?? $eq['id_equipo'] ?? $eq['id'] ?? 0,
+        'nombre_equipo'     => $eq['nombre_equipo'] ?? 'Equipo',
+        'sistema_operativo' => $eq['sistema_operativo'] ?? 'Desconocido',
+        'estado'            => $eq['estado'] ?? 'Protegido'
+    ];
+}, $equiposRaw);
+
+$stmtNotif = $pdo->prepare('
+    SELECT id_notificacion, mensaje, fecha, leida
+    FROM Notificacion
+    WHERE dni = ?
+    ORDER BY fecha DESC, id_notificacion DESC
+');
+$stmtNotif->execute([$dni]);
+$notificaciones = $stmtNotif->fetchAll();
+
+echo json_encode([
+    'logueado'          => true,
+    'dni'               => $cliente['dni'],
+    'nombre'            => $cliente['nombre'],
+    'email'             => $cliente['email'],
+    'rol'               => $_SESSION['rol'],
+    'foto_perfil'       => $cliente['foto_perfil'] ?? null,
+    'tiene_suscripcion' => (bool)$sub,
+    'plan_actual'       => $sub ? ($sub['plan'] ?? 'Plan Activo') : 'Sin suscripción activa',
+    'fecha_suscripcion' => $sub['fecha_inicio'] ?? null,
+    'equipos'           => $equipos,
+    'notificaciones'    => $notificaciones
+]);
+==> PHP/registro.php <==
+<?php
+require_once 'conexion.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirigir();
+}
+
+$dni      = strtoupper(trim($_POST['dni'] ?? ''));
+$nombre   = trim($_POST['nombre'] ?? '');
+$email    = strtolower(trim($_POST['email'] ?? ''));
+$password = $_POST['password'] ?? '';
+
+if ($dni === '' || $nombre === '' || $email === '' || $password === '') {
+    $_SESSION['notificacion'] = 'Todos los campos son obligatorios.';
+    redirigir();
+}
+
+$stmt = $pdo->prepare('SELECT dni FROM Cliente WHERE dni = ? OR email = ? LIMIT 1');
+$stmt->execute([$dni, $email]);
+
+if ($stmt->fetch()) {
+    $_SESSION['notificacion'] = 'El DNI o correo electrónico ya está registrado.';
+    redirigir();
+}
+
+$hash = password_hash($password, PASSWORD_DEFAULT);
+$stmtInsert = $pdo->prepare('INSERT INTO Cliente (dni, nombre, email, password) VALUES (?, ?, ?, ?)');
+$stmtInsert->execute([$dni, $nombre, $email, $hash]);
+
+$_SESSION['dni'] = $dni;
+$_SESSION['nombre'] = $nombre;
+$_SESSION['email'] = $email;
+$_SESSION['notificacion'] = 'Cuenta creada correctamente.';
+
+redirigir('../HTML/index.html?vista=panel');
+==> PHP/subir_foto.php <==
+<?php
+require_once 'conexion.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['dni'])) {
+    redirigir('../HTML/index.html?vista=perfil');
+}
+
+$dni = $_SESSION['dni'];
+
+if (!isset($_FILES['foto_perfil']) || $_FILES['foto_perfil']['error'] !== UPLOAD_ERR_OK) {
+    $_SESSION['notificacion'] = 'No se ha seleccionado ninguna imagen válida.';
+    redirigir('../HTML/index.html?vista=perfil');
+}
+
+$archivo = $_FILES['foto_perfil'];
+$permitidos = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+$tipoMime = mime_content_type($archivo['tmp_name']);
+
+if (!isset($permitidos[$tipoMime])) {
+    $_SESSION['notificacion'] = 'Formato no válido. Usa JPG, PNG o WEBP.';
+    redirigir('../HTML/index.html?vista=perfil');
+}
+
+if ($archivo['size'] > 3 * 1024 * 1024) {
+    $_SESSION['notificacion'] = 'La imagen supera el máximo de 3 MB.';
+    redirigir('../HTML/index.html?vista=perfil');
+}
+
+$extension = $permitidos[$tipoMime];
+$nombreArchivo = 'perfil_' . preg_replace('/[^a-zA-Z0-9]/', '', $dni) . '_' . time() . '.' . $extension;
+$rutaDestino = __DIR__ . '/../HTML/uploads/perfiles/' . $nombreArchivo;
+$rutaRelativa = 'uploads/perfiles/' . $nombreArchivo;
+
+if (!move_uploaded_file($archivo['tmp_name'], $rutaDestino)) {
+    $_SESSION['notificacion'] = 'Error al guardar la foto en el servidor.';
+    redirigir('../HTML/index.html?vista=perfil');
+}
+
+$stmtOld = $pdo->prepare('SELECT foto_perfil FROM Cliente WHERE dni = ? LIMIT 1');
+$stmtOld->execute([$dni]);
+$anterior = $stmtOld->fetchColumn();
+if ($anterior && file_exists(__DIR__ . '/../HTML/' . $anterior)) {
+    @unlink(__DIR__ . '/../HTML/' . $anterior);
+}
+
+$stmtUpd = $pdo->prepare('UPDATE Cliente SET foto_perfil = ? WHERE dni = ?');
+$stmtUpd->execute([$rutaRelativa, $dni]);
+
+$_SESSION['notificacion'] = 'Foto de perfil actualizada correctamente.';
+redirigir('../HTML/index.html?vista=perfil');
+==> PHP/suscribirse.php <==
+<?php
+require_once 'conexion.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirigir();
+}
+
+if (!isset($_SESSION['dni'])) {
+    $_SESSION['notificacion'] = 'Debes iniciar sesión para gestionar una suscripción.';
+    redirigir();
+}
+
+$dni = $_SESSION['dni'];
+$accion = trim($_POST['accion'] ?? '');
+
+if ($accion === 'cancelar') {
+    $stmt = $pdo->prepare('DELETE FROM Suscripcion WHERE dni = ?');
+    $stmt->execute([$dni]);
+    $_SESSION['notificacion'] = 'Suscripción cancelada.';
+    redirigir('../HTML/index.html?vista=panel');
+}
+
+if ($accion === 'suscribir') {
+    $idTarifa = (int)($_POST['id_tarifa'] ?? 0);
+    $titular = trim($_POST['titular_tarjeta'] ?? '');
+    $ultimosDigitos = preg_replace('/\D/', '', $_POST['ultimos_digitos'] ?? '');
+
+    if (strlen($titular) < 3 || strlen($ultimosDigitos) !== 4) {
+        $_SESSION['notificacion'] = 'Datos de pago con tarjeta incompletos o no válidos.';
+        redirigir();
+    }
+
+    $stmtTarifa = $pdo->prepare('SELECT id_tarifa, plan, precio FROM Tarifa WHERE id_tarifa = ? LIMIT 1');
+    $stmtTarifa->execute([$idTarifa]);
+    $tarifa = $stmtTarifa->fetch();
+
+    if (!$tarifa) {
+        $_SESSION['notificacion'] = 'El plan seleccionado no es válido.';
+        redirigir();
+    }
+
+    $stmtSusc = $pdo->prepare('
+        INSERT INTO Suscripcion (dni, id_tarifa, estado, fecha_inicio)
+        VALUES (?, ?, "Activa", NOW())
+        ON DUPLICATE KEY UPDATE
+            id_tarifa = VALUES(id_tarifa),
+            estado = "Activa",
+            fecha_inicio = NOW()
+    ');
+    $stmtSusc->execute([$dni, $idTarifa]);
+
+    $stmtPago = $pdo->prepare('
+        INSERT INTO Pago (dni, id_tarifa, titular, ultimos_digitos, importe, fecha_pago)
+        VALUES (?, ?, ?, ?, ?, NOW())
+    ');
+    $stmtPago->execute([$dni, $idTarifa, $titular, $ultimosDigitos, $tarifa['precio']]);
+
+    $_SESSION['notificacion'] = 'Pago realizado con tarjeta **** ' . $ultimosDigitos . '. Plan ' . $tarifa['plan'] . ' activado correctamente.';
+    redirigir('../HTML/index.html?vista=panel');
+}
+
+redirigir('../HTML/index.html?vista=panel');
+==> SQL/seguridad_db.sql <==
+-- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Linux (x86_64)
+--
+-- Host: localhost    Database: seguridad_db
+-- ------------------------------------------------------
+-- Server version	10.4.32-MariaDB
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `Ataque_Log`
+--
+
+DROP TABLE IF EXISTS `Ataque_Log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Ataque_Log` (
+  `id_ataque` int(11) NOT NULL AUTO_INCREMENT,
+  `tipo_ransomware` varchar(100) NOT NULL,
+  `fecha_hora` datetime NOT NULL DEFAULT current_timestamp(),
+  `ruta_archivo` varchar(255) DEFAULT NULL,
+  `corte_conexion` varchar(100) DEFAULT NULL,
+  `dni` varchar(20) NOT NULL,
+  `leido` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id_ataque`),
+  KEY `ruta_archivo` (`ruta_archivo`),
+  KEY `corte_conexion` (`corte_conexion`),
+  KEY `dni` (`dni`),
+  CONSTRAINT `Ataque_Log_ibfk_1` FOREIGN KEY (`ruta_archivo`) REFERENCES `Honeypot` (`ruta_archivo`) ON DELETE SET NULL,
+  CONSTRAINT `Ataque_Log_ibfk_2` FOREIGN KEY (`corte_conexion`) REFERENCES `Firewall` (`corte_conexion`) ON DELETE SET NULL,
+  CONSTRAINT `Ataque_Log_ibfk_3` FOREIGN KEY (`dni`) REFERENCES `Cliente` (`dni`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Ataque_Log`
+--
+
+LOCK TABLES `Ataque_Log` WRITE;
+/*!40000 ALTER TABLE `Ataque_Log` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Ataque_Log` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Cliente`
+--
+
+DROP TABLE IF EXISTS `Cliente`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Cliente` (
+  `dni` varchar(20) NOT NULL,
+  `nombre` varchar(100) NOT NULL,
+  `email` varchar(120) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `foto_perfil` varchar(255) DEFAULT NULL,
+  `rol` varchar(20) NOT NULL DEFAULT 'cliente',
+  PRIMARY KEY (`dni`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Cliente`
+--
+
+LOCK TABLES `Cliente` WRITE;
+/*!40000 ALTER TABLE `Cliente` DISABLE KEYS */;
+INSERT INTO `Cliente` VALUES ('0934123A','Kevin Martines','kevinm4t@gmail.com','$2y$10$Mw2qgTOPXSlSdLfuI6IvGuqfX15tuDnIk0Qzbu40J8xxTLKJu921q',NULL,'cliente'),('0934123B','Mario Luigi','mario@gmail.com','$2y$10$lBYdum5R04FA3J0SEAhoD.T/aXusNlbR0XmhksBnUAwhPyjS.uQJO','uploads/perfiles/perfil_0934123B_1796056127.webp','cliente'),('123456789K','Conguito Supremo','cayan72737@dvdee.com','$2y$10$gIQ4JmdehQumvtRUlNOHf.ah7s94JtcqErbb2vmFYz8G31hNIQ6Me','uploads/perfiles/perfil_123456789K_1795532942.png','cliente'),('7548231C','Administrador','administrador@tpearls.com','$2y$10$cUJ1KpOMgvo0PSj.CIBU2uy.7dVrQL2RLaRdwH2zoTqlfTEmyHX/G',NULL,'admin'),('9874243B','Jk','jk@gmail.com','$2y$10$TACdyJKRIpJezjrheBix.uzBMyMOyQjVDnkRaKbGYOEyDwCuZGY62',NULL,'cliente');
+/*!40000 ALTER TABLE `Cliente` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Dispositivo`
+--
+
+DROP TABLE IF EXISTS `Dispositivo`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Dispositivo` (
+  `id_dispositivo` int(11) NOT NULL AUTO_INCREMENT,
+  `dni` varchar(20) NOT NULL,
+  `nombre_equipo` varchar(100) NOT NULL,
+  `sistema_operativo` varchar(60) NOT NULL DEFAULT 'Windows 11',
+  `inicio_sesion` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_dispositivo`),
+  KEY `dni` (`dni`),
+  CONSTRAINT `Dispositivo_ibfk_1` FOREIGN KEY (`dni`) REFERENCES `Cliente` (`dni`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Dispositivo`
+--
+
+LOCK TABLES `Dispositivo` WRITE;
+/*!40000 ALTER TABLE `Dispositivo` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Dispositivo` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Firewall`
+--
+
+DROP TABLE IF EXISTS `Firewall`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Firewall` (
+  `corte_conexion` varchar(100) NOT NULL,
+  `estado` varchar(30) NOT NULL DEFAULT 'Activo',
+  PRIMARY KEY (`corte_conexion`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Firewall`
+--
+
+LOCK TABLES `Firewall` WRITE;
+/*!40000 ALTER TABLE `Firewall` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Firewall` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Honeypot`
+--
+
+DROP TABLE IF EXISTS `Honeypot`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Honeypot` (
+  `ruta_archivo` varchar(255) NOT NULL,
+  `id_dispositivo` int(11) NOT NULL,
+  PRIMARY KEY (`ruta_archivo`),
+  KEY `id_dispositivo` (`id_dispositivo`),
+  CONSTRAINT `Honeypot_ibfk_1` FOREIGN KEY (`id_dispositivo`) REFERENCES `Dispositivo` (`id_dispositivo`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Honeypot`
+--
+
+LOCK TABLES `Honeypot` WRITE;
+/*!40000 ALTER TABLE `Honeypot` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Honeypot` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Notificacion`
+--
+
+DROP TABLE IF EXISTS `Notificacion`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Notificacion` (
+  `id_notificacion` int(11) NOT NULL AUTO_INCREMENT,
+  `dni` varchar(20) NOT NULL,
+  `mensaje` varchar(255) NOT NULL,
+  `leida` tinyint(1) NOT NULL DEFAULT 0,
+  `fecha` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_notificacion`),
+  KEY `dni` (`dni`),
+  CONSTRAINT `Notificacion_ibfk_1` FOREIGN KEY (`dni`) REFERENCES `Cliente` (`dni`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Notificacion`
+--
+
+LOCK TABLES `Notificacion` WRITE;
+/*!40000 ALTER TABLE `Notificacion` DISABLE KEYS */;
+INSERT INTO `Notificacion` VALUES (2,'123456789K','Foto de perfil actualizada correctamente.',1,'2026-11-24 16:09:02'),(4,'123456789K','Pago realizado con tarjeta **** 0000. Plan Empresa activado correctamente.',1,'2026-11-24 16:10:18'),(5,'0934123B','Cuenta creada correctamente.',1,'2026-11-30 17:14:37'),(6,'0934123B','Sesión iniciada correctamente.',1,'2026-11-30 17:27:38'),(7,'0934123B','Foto de perfil actualizada correctamente.',1,'2026-11-30 17:28:30'),(8,'0934123B','Foto de perfil actualizada correctamente.',1,'2026-11-30 17:28:35'),(9,'0934123B','Foto de perfil actualizada correctamente.',1,'2026-11-30 17:28:47'),(15,'9874243B','Sesión iniciada correctamente.',1,'2026-12-03 19:11:54'),(16,'9874243B','Pago realizado con tarjeta **** 5555. Plan Básico activado correctamente.',1,'2026-12-03 19:12:38'),(17,'9874243B','Sesión iniciada correctamente.',1,'2026-12-03 19:13:03'),(18,'7548231C','Sesión iniciada correctamente.',1,'2026-12-03 19:13:18'),(19,'9874243B','[ALERTA ADMIN] El 12 de agosto se te cobrara automaticamente el plan al que estas suscrito',1,'2026-12-03 19:14:02'),(20,'9874243B','Sesión iniciada correctamente.',1,'2026-12-03 19:14:33'),(21,'7548231C','Sesión iniciada correctamente.',0,'2026-12-03 19:17:55'),(22,'7548231C','Usuario 666666666 y registros asociados eliminados.',0,'2026-12-03 19:18:14'),(23,'9874243B','Sesión iniciada correctamente.',1,'2026-12-03 19:18:33'),(24,'9874243B','[ALERTA ADMIN] Alerta de intruso sospechoso',1,'2026-12-03 19:19:23'),(25,'9874243B','Sesión iniciada correctamente.',1,'2026-12-03 19:21:23'),(26,'9874243B','Suscripción cancelada.',1,'2026-12-03 19:23:04'),(27,'7548231C','Sesión iniciada correctamente.',0,'2026-12-03 19:23:45');
+/*!40000 ALTER TABLE `Notificacion` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Pago`
+--
+
+DROP TABLE IF EXISTS `Pago`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Pago` (
+  `id_pago` int(11) NOT NULL AUTO_INCREMENT,
+  `dni` varchar(20) NOT NULL,
+  `id_tarifa` int(11) NOT NULL,
+  `titular` varchar(100) NOT NULL,
+  `ultimos_digitos` varchar(4) NOT NULL,
+  `importe` decimal(6,2) NOT NULL,
+  `fecha_pago` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_pago`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Pago`
+--
+
+LOCK TABLES `Pago` WRITE;
+/*!40000 ALTER TABLE `Pago` DISABLE KEYS */;
+INSERT INTO `Pago` VALUES (1,'0934123A',2,'kevin','1111',19.99,'2026-11-23 17:59:38'),(2,'666666666',3,'Juan Carlos Santana Diaz','1999',29.99,'2026-11-24 15:28:14'),(3,'123456789K',3,'Titulo','1111',29.99,'2026-11-24 15:28:46'),(4,'123456789K',3,'Conguito Supremo','0000',29.99,'2026-11-24 16:10:18'),(5,'9874243B',1,'Johan Kensi','5555',9.99,'2026-12-03 19:12:37');
+/*!40000 ALTER TABLE `Pago` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Suscripcion`
+--
+
+DROP TABLE IF EXISTS `Suscripcion`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Suscripcion` (
+  `id_suscripcion` int(11) NOT NULL AUTO_INCREMENT,
+  `dni` varchar(20) NOT NULL,
+  `id_tarifa` int(11) NOT NULL,
+  `estado` varchar(20) NOT NULL DEFAULT 'Activa',
+  `fecha_inicio` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_suscripcion`),
+  UNIQUE KEY `dni` (`dni`),
+  KEY `id_tarifa` (`id_tarifa`),
+  CONSTRAINT `Suscripcion_ibfk_1` FOREIGN KEY (`dni`) REFERENCES `Cliente` (`dni`) ON DELETE CASCADE,
+  CONSTRAINT `Suscripcion_ibfk_2` FOREIGN KEY (`id_tarifa`) REFERENCES `Tarifa` (`id_tarifa`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Suscripcion`
+--
+
+LOCK TABLES `Suscripcion` WRITE;
+/*!40000 ALTER TABLE `Suscripcion` DISABLE KEYS */;
+INSERT INTO `Suscripcion` VALUES (4,'0934123A',2,'Activa','2026-11-23 17:59:38'),(7,'123456789K',3,'Activa','2026-11-24 16:10:17');
+/*!40000 ALTER TABLE `Suscripcion` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Tarifa`
+--
+
+DROP TABLE IF EXISTS `Tarifa`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Tarifa` (
+  `id_tarifa` int(11) NOT NULL,
+  `plan` varchar(50) NOT NULL,
+  `precio` decimal(6,2) NOT NULL,
+  PRIMARY KEY (`id_tarifa`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Tarifa`
+--
+
+LOCK TABLES `Tarifa` WRITE;
+/*!40000 ALTER TABLE `Tarifa` DISABLE KEYS */;
+INSERT INTO `Tarifa` VALUES (1,'Básico',9.99),(2,'Premium',19.99),(3,'Empresa',29.99);
+/*!40000 ALTER TABLE `Tarifa` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-03 19:44:32

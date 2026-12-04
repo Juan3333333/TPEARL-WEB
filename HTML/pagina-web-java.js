@@ -254,15 +254,66 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    lista.innerHTML = notificaciones.map(n => {
+    const botonVaciar = `
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
+        <button type="button" id="btn-eliminar-todas-notif" class="btn-cancelar" style="padding: 6px 12px; font-size: 0.85rem;">
+          Borrar todas
+        </button>
+      </div>
+    `;
+
+    lista.innerHTML = botonVaciar + notificaciones.map(n => {
       const esNueva = Number(n.leida) === 0;
       return `
-        <div class="notificacion-item" style="${esNueva ? 'border-left: 4px solid #ff9800; background: rgba(255, 152, 0, 0.08);' : 'opacity: 0.75;'}">
-          <div>${esNueva ? '<strong>● </strong>' : ''}${n.mensaje}</div>
-          <span class="notificacion-fecha">${n.fecha}</span>
+        <div class="notificacion-item" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; ${esNueva ? 'border-left: 4px solid #ff9800; background: rgba(255, 152, 0, 0.08);' : 'opacity: 0.8;'}">
+          <div>
+            <div>${esNueva ? '<strong>● </strong>' : ''}${n.mensaje}</div>
+            <span class="notificacion-fecha">${n.fecha}</span>
+          </div>
+          <button type="button" class="btn-eliminar-notif btn-cancelar" data-id="${n.id_notificacion}" title="Eliminar notificación" style="padding: 4px 10px; font-size: 0.8rem; flex-shrink: 0;">
+            ✕
+          </button>
         </div>
       `;
     }).join('');
+
+    lista.querySelectorAll('.btn-eliminar-notif').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idNotif = Number(btn.dataset.id);
+        fetch('../PHP/notificaciones.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: `accion=eliminar&id_notificacion=${encodeURIComponent(idNotif)}`
+        })
+          .then(res => res.json())
+          .then(resp => {
+            if (resp.ok) {
+              notificaciones = notificaciones.filter(n => Number(n.id_notificacion) !== idNotif);
+              renderizarNotificaciones();
+            }
+          })
+          .catch(err => console.error('Error al eliminar notificación:', err));
+      });
+    });
+
+    const btnBorrarTodas = document.getElementById('btn-eliminar-todas-notif');
+    if (btnBorrarTodas) {
+      btnBorrarTodas.addEventListener('click', () => {
+        fetch('../PHP/notificaciones.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: 'accion=eliminar_todas'
+        })
+          .then(res => res.json())
+          .then(resp => {
+            if (resp.ok) {
+              notificaciones = [];
+              renderizarNotificaciones();
+            }
+          })
+          .catch(err => console.error('Error al eliminar todas las notificaciones:', err));
+      });
+    }
   }
 
   function renderizarEquiposPrivados(equipos) {
@@ -387,6 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const contAccionesPerfil = document.getElementById('contenedor-acciones-perfil');
         const contCancelarSub = document.getElementById('contenedor-cancelar-sub');
         const badgeStatus = document.getElementById('profile-status');
+        const avatarContainer = document.getElementById('avatar-container');
         const avatarImg = document.getElementById('profile-avatar-img');
 
         if (usuarioLogueado) {
@@ -418,6 +470,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (adminEmail) adminEmail.textContent = data.email;
 
           if (formFotoPerfil) formFotoPerfil.style.display = 'block';
+          if (avatarContainer) avatarContainer.style.display = 'block';
           if (avatarImg) {
             avatarImg.src = data.foto_perfil
               ? data.foto_perfil + '?t=' + Date.now()
@@ -491,7 +544,8 @@ document.addEventListener('DOMContentLoaded', () => {
           document.body.classList.remove('modo-panel-usuario');
 
           if (formFotoPerfil) formFotoPerfil.style.display = 'none';
-          if (avatarImg) avatarImg.src = AVATAR_DEFECTO;
+          if (avatarContainer) avatarContainer.style.display = 'none';
+          if (avatarImg) avatarImg.removeAttribute('src');
 
           notificaciones = [];
           renderizarNotificaciones();
