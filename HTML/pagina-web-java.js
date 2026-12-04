@@ -256,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const botonVaciar = `
       <div style="display: flex; justify-content: flex-end; margin-bottom: 10px;">
-        <button type="button" id="btn-eliminar-todas-notif" class="btn-cancelar" style="padding: 6px 12px; font-size: 0.85rem;">
+        <button type="button" id="btn-eliminar-todas-notif" class="btn-cancelar" style="width: auto; padding: 6px 12px; font-size: 0.85rem;">
           Borrar todas
         </button>
       </div>
@@ -270,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div>${esNueva ? '<strong>● </strong>' : ''}${n.mensaje}</div>
             <span class="notificacion-fecha">${n.fecha}</span>
           </div>
-          <button type="button" class="btn-eliminar-notif btn-cancelar" data-id="${n.id_notificacion}" title="Eliminar notificación" style="padding: 4px 10px; font-size: 0.8rem; flex-shrink: 0;">
+          <button type="button" class="btn-eliminar-notif" data-id="${n.id_notificacion}" title="Eliminar notificación" style="width: 28px; height: 28px; padding: 0; font-size: 0.78rem; line-height: 1; background: var(--crimson-soft); color: var(--crimson-alert); border: 1.5px solid var(--border-ink); border-radius: 6px; box-shadow: none; flex-shrink: 0;">
             ✕
           </button>
         </div>
