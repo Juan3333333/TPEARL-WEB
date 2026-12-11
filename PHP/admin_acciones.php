@@ -68,6 +68,57 @@ switch ($accion) {
             }
         }
         break;
+
+    case 'responder_soporte':
+        $idSoporte = (int)($_POST['id_soporte'] ?? 0);
+        $respuesta = trim($_POST['respuesta'] ?? '');
+
+        if ($idSoporte > 0 && $respuesta !== '') {
+            $stmtGet = $pdo->prepare('SELECT dni, nombre, email, mensaje FROM Soporte WHERE id_soporte = ? LIMIT 1');
+            $stmtGet->execute([$idSoporte]);
+            $consulta = $stmtGet->fetch();
+
+            if ($consulta) {
+                $stmtUpd = $pdo->prepare('UPDATE Soporte SET respuesta = ?, fecha_respuesta = NOW() WHERE id_soporte = ?');
+                $stmtUpd->execute([$respuesta, $idSoporte]);
+
+                if (!empty($consulta['dni'])) {
+                    registrarNotificacion($pdo, $consulta['dni'], '[RESPUESTA SOPORTE] ' . $respuesta);
+                }
+
+                $destinatarioEmail = $consulta['email'];
+                $asunto = '=?UTF-8?B?' . base64_encode("Respuesta de Soporte TPearl — Consulta #$idSoporte") . '?=';
+                $cuerpo = "Hola {$consulta['nombre']},\r\n\r\n"
+                        . "Hemos respondido a tu consulta de soporte en TPearl:\r\n"
+                        . "--------------------------------------------------\r\n"
+                        . "Tu consulta:\r\n{$consulta['mensaje']}\r\n\r\n"
+                        . "Respuesta del equipo técnico:\r\n$respuesta\r\n"
+                        . "--------------------------------------------------\r\n\r\n"
+                        . "Atentamente,\r\nEquipo de Soporte Técnico — TPearl";
+
+                $cabeceras = "From: Soporte TPearl <hssuskkd@gmail.com>\r\n"
+                           . "Reply-To: hssuskkd@gmail.com\r\n"
+                           . "MIME-Version: 1.0\r\n"
+                           . "Content-Type: text/plain; charset=UTF-8\r\n";
+
+                $enviadoMail = @mail($destinatarioEmail, $asunto, $cuerpo, $cabeceras);
+
+                $_SESSION['notif_ya_guardada'] = true;
+                $_SESSION['notificacion'] = $enviadoMail
+                    ? "Respuesta enviada por correo a $destinatarioEmail."
+                    : "Respuesta guardada en el sistema (el servidor local no tiene SMTP configurado para enviar correo externo a $destinatarioEmail).";
+            }
+        }
+        break;
+
+    case 'eliminar_soporte':
+        $idSoporte = (int)($_POST['id_soporte'] ?? 0);
+        if ($idSoporte > 0) {
+            $stmt = $pdo->prepare('DELETE FROM Soporte WHERE id_soporte = ?');
+            $stmt->execute([$idSoporte]);
+            $_SESSION['notificacion'] = "Consulta de soporte #$idSoporte eliminada.";
+        }
+        break;
 }
 
 redirigir('../HTML/index.html?vista=admin');

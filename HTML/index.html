@@ -33,18 +33,46 @@
     <main class="columnas-container">
       <!-- Columna Izquierda -->
       <section class="columna columna-lateral">
-        <h3>Panel Lateral</h3>
+        <h3>Protección Activa</h3>
+        <p style="font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.55;">
+          Monitorización continua frente a cifrado no autorizado mediante archivos trampa y aislamiento automático de red.
+        </p>
       </section>
 
       <!-- Columna Central (Dividida en 2 bloques) -->
       <section class="columna-doble">
-        <div class="sub-columna bloque-superior"></div>
-        <div class="sub-columna bloque-inferior"></div>
+        <div class="sub-columna bloque-superior">
+          <h3>Arquitectura TPearl</h3>
+          <p style="font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.55;">
+            Gestiona tus equipos protegidos, recibe alertas en tiempo real y consulta el estado de tu licencia desde tu panel privado.
+          </p>
+        </div>
+        <div class="sub-columna bloque-inferior">
+          <h3>Atención Técnica 24/7</h3>
+          <p style="font-size: 0.9rem; color: var(--ink-secondary); line-height: 1.55;">
+            ¿Tienes dudas antes de registrarte o necesitas ayuda con una incidencia? Envíanos tu consulta desde el panel lateral.
+          </p>
+        </div>
       </section>
 
-      <!-- Columna Derecha -->
+      <!-- Columna Derecha: Formulario rápido de Soporte -->
       <section class="columna columna-lateral">
-        <h3>Panel Lateral</h3>
+        <h3>Soporte Técnico</h3>
+        <form action="../PHP/enviar_soporte.php" method="POST">
+          <div class="form-group">
+            <label for="inicio-soporte-nombre">Nombre:</label>
+            <input type="text" id="inicio-soporte-nombre" name="nombre" required placeholder="Tu nombre">
+          </div>
+          <div class="form-group">
+            <label for="inicio-soporte-email">Correo electrónico:</label>
+            <input type="email" id="inicio-soporte-email" name="email" required placeholder="tu@correo.com">
+          </div>
+          <div class="form-group">
+            <label for="inicio-soporte-mensaje">Consulta:</label>
+            <input type="text" id="inicio-soporte-mensaje" name="mensaje" required placeholder="Describe tu duda o problema...">
+          </div>
+          <button type="submit" class="btn-submit">Enviar Consulta</button>
+        </form>
       </section>
     </main>
 
@@ -117,6 +145,16 @@
           </div>
         </div>
       </div>
+
+      <!-- Soporte directo para usuario autenticado -->
+      <div class="perfil-box" style="margin-bottom: 0;">
+        <h4>Contactar con Soporte Técnico</h4>
+        <p>Tu consulta se enviará vinculada automáticamente a tu cuenta.</p>
+        <form action="../PHP/enviar_soporte.php" method="POST" class="form-equipo">
+          <input type="text" name="mensaje" required placeholder="Escribe aquí tu consulta o incidencia técnica...">
+          <button type="submit" class="btn-submit">Enviar a Soporte</button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -175,6 +213,37 @@
           <input type="text" name="mensaje" required placeholder="Escribe el mensaje de alerta o aviso...">
           <button type="submit" class="btn-submit">Enviar Alerta</button>
         </form>
+      </div>
+
+      <!-- Bandeja de Soporte con Filtro por Usuario -->
+      <div class="perfil-box">
+        <div class="fila-titulo">
+          <h4>Consultas de Soporte Técnico</h4>
+          <span class="etiqueta" id="admin-contador-soporte">0 consultas</span>
+        </div>
+
+        <div class="form-equipo" style="border-top: none; padding-top: 0; margin-bottom: 12px;">
+          <select id="admin-filtro-soporte-usuario">
+            <option value="TODOS">Todos los remitentes</option>
+            <option value="VISITANTES">Solo visitantes (sin cuenta)</option>
+          </select>
+          <input type="text" id="admin-buscador-soporte" placeholder="Buscar por DNI, nombre, correo o mensaje...">
+        </div>
+
+        <div class="admin-tabla-wrapper">
+          <table class="admin-tabla">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Remitente</th>
+                <th>Correo</th>
+                <th>Mensaje</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tabla-soporte"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Gestión de Usuarios -->
@@ -423,7 +492,35 @@
   <div id="vista-conocenos" class="vista">
     <div class="conocenos-card">
       <button id="conocenos-back" class="btn-back">← Atrás</button>
-      <h2>CONÓCENOS</h2>
+      <h2>CONÓCENOS Y SOPORTE</h2>
+
+      <div class="perfil-sections">
+        <div class="perfil-box">
+          <h4>Sobre TPearl</h4>
+          <p><strong>TPearl</strong> protege equipos personales y corporativos frente a ataques de ransomware mediante redes de archivos trampa (<em>Honeypots</em>) y aislamiento automático de red.</p>
+          <p><strong>Contacto directo:</strong> soporte@tpearls.com</p>
+          <p><strong>Horario de atención:</strong> 24/7 para incidencias críticas de seguridad y L-V de 09:00 a 18:00 para consultas generales.</p>
+        </div>
+
+        <div class="perfil-box">
+          <h4>Formulario de Soporte</h4>
+          <form action="../PHP/enviar_soporte.php" method="POST">
+            <div class="form-group">
+              <label for="soporte-nombre">Nombre:</label>
+              <input type="text" id="soporte-nombre" name="nombre" required placeholder="Tu nombre">
+            </div>
+            <div class="form-group">
+              <label for="soporte-email">Correo electrónico:</label>
+              <input type="email" id="soporte-email" name="email" required placeholder="tu@correo.com">
+            </div>
+            <div class="form-group">
+              <label for="soporte-mensaje">Consulta o incidencia:</label>
+              <input type="text" id="soporte-mensaje" name="mensaje" required placeholder="Describe tu duda o problema técnico...">
+            </div>
+            <button type="submit" class="btn-submit">Enviar a Soporte</button>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -440,6 +537,6 @@
     </div>
   </div>
 
-  <script src="pagina-web-java.js?v=10"></script>
+  <script src="pagina-web-java.js?v=14"></script>
 </body>
 </html>

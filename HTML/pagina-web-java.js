@@ -15,6 +15,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let usuarioLogueado = false;
   let esAdmin = false;
   let notificaciones = [];
+  let clientesAdmin = [];
+  let consultasSoporte = [];
+
+  function limpiarTexto(texto) {
+    const div = document.createElement('div');
+    div.textContent = String(texto ?? '');
+    return div.innerHTML;
+  }
 
   function mostrarVista(nombreVista) {
     Object.values(vistas).forEach(vista => {
@@ -267,8 +275,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
         <div class="notificacion-item" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; ${esNueva ? 'border-left: 4px solid #ff9800; background: rgba(255, 152, 0, 0.08);' : 'opacity: 0.8;'}">
           <div>
-            <div>${esNueva ? '<strong>● </strong>' : ''}${n.mensaje}</div>
-            <span class="notificacion-fecha">${n.fecha}</span>
+            <div>${esNueva ? '<strong>● </strong>' : ''}${limpiarTexto(n.mensaje)}</div>
+            <span class="notificacion-fecha">${limpiarTexto(n.fecha)}</span>
           </div>
           <button type="button" class="btn-eliminar-notif" data-id="${n.id_notificacion}" title="Eliminar notificación" style="width: 28px; height: 28px; padding: 0; font-size: 0.78rem; line-height: 1; background: var(--crimson-soft); color: var(--crimson-alert); border: 1.5px solid var(--border-ink); border-radius: 6px; box-shadow: none; flex-shrink: 0;">
             ✕
@@ -334,8 +342,8 @@ document.addEventListener('DOMContentLoaded', () => {
     contenedor.innerHTML = lista.map(eq => `
       <div class="equipo-item">
         <div class="equipo-info">
-          <strong>${eq.nombre_equipo}</strong>
-          <small>${eq.sistema_operativo} · Estado: ${eq.estado}</small>
+          <strong>${limpiarTexto(eq.nombre_equipo)}</strong>
+          <small>${limpiarTexto(eq.sistema_operativo)} · Estado: ${limpiarTexto(eq.estado)}</small>
         </div>
         <form action="../PHP/panel_acciones.php" method="POST">
           <input type="hidden" name="accion" value="eliminar_equipo">
@@ -344,6 +352,127 @@ document.addEventListener('DOMContentLoaded', () => {
         </form>
       </div>
     `).join('');
+  }
+
+  function poblarFiltroUsuariosSoporte() {
+    const selectFiltro = document.getElementById('admin-filtro-soporte-usuario');
+    if (!selectFiltro) return;
+
+    const valorActual = selectFiltro.value || 'TODOS';
+    const opcionesBase = [
+      '<option value="TODOS">Todos los remitentes</option>',
+      '<option value="VISITANTES">Solo visitantes (sin cuenta)</option>'
+    ];
+
+    const opcionesUsuarios = clientesAdmin.map(c =>
+      `<option value="${limpiarTexto(c.dni)}">${limpiarTexto(c.nombre)} (${limpiarTexto(c.dni)})</option>`
+    );
+
+    selectFiltro.innerHTML = opcionesBase.concat(opcionesUsuarios).join('');
+    if ([...selectFiltro.options].some(opt => opt.value === valorActual)) {
+      selectFiltro.value = valorActual;
+    }
+  }
+
+  function renderizarTablaSoporte() {
+    const tbody = document.getElementById('admin-tabla-soporte');
+    const contador = document.getElementById('admin-contador-soporte');
+    const filtroUsuario = document.getElementById('admin-filtro-soporte-usuario')?.value || 'TODOS';
+    const textoBuscador = (document.getElementById('admin-buscador-soporte')?.value || '').trim().toLowerCase();
+
+    if (!tbody) return;
+
+    const filtradas = consultasSoporte.filter(item => {
+      const dniItem = item.dni ? String(item.dni).trim() : '';
+
+      if (filtroUsuario === 'VISITANTES' && dniItem !== '') {
+        return false;
+      }
+      if (filtroUsuario !== 'TODOS' && filtroUsuario !== 'VISITANTES' && dniItem !== filtroUsuario) {
+        return false;
+      }
+
+      if (textoBuscador !== '') {
+        const combinado = [
+          dniItem,
+          item.nombre || '',
+          item.email || '',
+          item.mensaje || '',
+          item.respuesta || '',
+          item.fecha || ''
+        ].join(' ').toLowerCase();
+
+        if (!combinado.includes(textoBuscador)) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    if (contador) {
+      const pendientes = filtradas.filter(i => !i.respuesta).length;
+      contador.textContent = `${filtradas.length} ${filtradas.length === 1 ? 'consulta' : 'consultas'} (${pendientes} pendientes)`;
+    }
+
+    if (filtradas.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5">No hay consultas de soporte que coincidan con el filtro.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtradas.map(item => {
+      const remitenteBadge = item.dni
+        ? `<span class="badge-rol cliente" style="margin-left: 6px;">DNI ${limpiarTexto(item.dni)}</span>`
+        : `<span class="badge-rol" style="margin-left: 6px;">Visitante</span>`;
+
+      const estadoBadge = item.respuesta
+        ? `<span class="status-badge activa" style="display:inline-block; margin-top:4px;">Respondida (${limpiarTexto(item.fecha_respuesta || '')})</span>`
+        : `<span class="status-badge inactiva" style="display:inline-block; margin-top:4px;">Pendiente</span>`;
+
+      const bloqueRespuestaGuardada = item.respuesta
+        ? `<div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--sage-soft); border:1px solid var(--border-ink); font-size:0.84rem;">
+             <strong>Respuesta enviada:</strong> ${limpiarTexto(item.respuesta)}
+           </div>`
+        : '';
+
+      return `
+        <tr>
+          <td>
+            <div>${limpiarTexto(item.fecha || '-')}</div>
+            ${estadoBadge}
+          </td>
+          <td><strong>${limpiarTexto(item.nombre || '-')}</strong>${remitenteBadge}</td>
+          <td>${limpiarTexto(item.email || '-')}</td>
+          <td style="min-width: 280px;">
+            <div>${limpiarTexto(item.mensaje || '-')}</div>
+            ${bloqueRespuestaGuardada}
+            <form action="../PHP/admin_acciones.php" method="POST" style="display:flex; gap:6px; margin-top:8px;">
+              <input type="hidden" name="accion" value="responder_soporte">
+              <input type="hidden" name="id_soporte" value="${item.id_soporte}">
+              <input type="text" name="respuesta" required placeholder="${item.respuesta ? 'Enviar nueva respuesta por correo...' : 'Escribe la respuesta para enviar por correo...'}" style="flex:1; padding:6px 10px; border-radius:6px; border:1.5px solid var(--border-ink); font-size:0.84rem;">
+              <button type="submit" class="btn-mini" style="background:var(--petrol-teal); color:#fff;">Responder</button>
+            </form>
+          </td>
+          <td>
+            <form action="../PHP/admin_acciones.php" method="POST" onsubmit="return confirm('¿Eliminar esta consulta de soporte?');">
+              <input type="hidden" name="accion" value="eliminar_soporte">
+              <input type="hidden" name="id_soporte" value="${item.id_soporte}">
+              <button type="submit" class="btn-mini btn-mini-peligro">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  const filtroSoporteSelect = document.getElementById('admin-filtro-soporte-usuario');
+  if (filtroSoporteSelect) {
+    filtroSoporteSelect.addEventListener('change', renderizarTablaSoporte);
+  }
+
+  const buscadorSoporteInput = document.getElementById('admin-buscador-soporte');
+  if (buscadorSoporteInput) {
+    buscadorSoporteInput.addEventListener('input', renderizarTablaSoporte);
   }
 
   function cargarDatosAdmin() {
@@ -357,40 +486,44 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('kpi-subs').textContent = data.resumen.subs_activas;
         document.getElementById('kpi-ataques').textContent = data.resumen.total_ataques;
 
-        const clientes = Array.isArray(data.clientes) ? data.clientes : [];
+        clientesAdmin = Array.isArray(data.clientes) ? data.clientes : [];
         const equipos = Array.isArray(data.equipos) ? data.equipos : [];
+        consultasSoporte = Array.isArray(data.soportes) ? data.soportes : [];
 
-        document.getElementById('admin-contador-clientes').textContent = `${clientes.length} usuarios`;
+        document.getElementById('admin-contador-clientes').textContent = `${clientesAdmin.length} usuarios`;
         document.getElementById('admin-contador-equipos').textContent = `${equipos.length} equipos`;
 
         const selectDest = document.getElementById('admin-select-destinatario');
         if (selectDest) {
           selectDest.innerHTML = '<option value="TODOS">Todos los usuarios</option>' +
-            clientes.map(c => `<option value="${c.dni}">${c.nombre} (${c.email})</option>`).join('');
+            clientesAdmin.map(c => `<option value="${limpiarTexto(c.dni)}">${limpiarTexto(c.nombre)} (${limpiarTexto(c.email)})</option>`).join('');
         }
+
+        poblarFiltroUsuariosSoporte();
+        renderizarTablaSoporte();
 
         const tbodyClientes = document.getElementById('admin-tabla-clientes');
         if (tbodyClientes) {
-          tbodyClientes.innerHTML = clientes.map(c => {
+          tbodyClientes.innerHTML = clientesAdmin.map(c => {
             const nuevoRol = c.rol === 'admin' ? 'cliente' : 'admin';
             const textoRolBtn = c.rol === 'admin' ? 'Hacer Cliente' : 'Hacer Admin';
             return `
               <tr>
-                <td><strong>${c.dni}</strong></td>
-                <td>${c.nombre}</td>
-                <td>${c.email}</td>
-                <td>${c.plan_actual}</td>
-                <td><span class="badge-rol ${c.rol}">${c.rol.toUpperCase()}</span></td>
+                <td><strong>${limpiarTexto(c.dni)}</strong></td>
+                <td>${limpiarTexto(c.nombre)}</td>
+                <td>${limpiarTexto(c.email)}</td>
+                <td>${limpiarTexto(c.plan_actual)}</td>
+                <td><span class="badge-rol ${limpiarTexto(c.rol)}">${limpiarTexto(c.rol.toUpperCase())}</span></td>
                 <td class="admin-acciones-celda">
                   <form action="../PHP/admin_acciones.php" method="POST">
                     <input type="hidden" name="accion" value="cambiar_rol">
-                    <input type="hidden" name="dni" value="${c.dni}">
+                    <input type="hidden" name="dni" value="${limpiarTexto(c.dni)}">
                     <input type="hidden" name="nuevo_rol" value="${nuevoRol}">
                     <button type="submit" class="btn-mini">${textoRolBtn}</button>
                   </form>
                   <form action="../PHP/admin_acciones.php" method="POST" onsubmit="return confirm('¿Eliminar este usuario y todos sus datos?');">
                     <input type="hidden" name="accion" value="eliminar_cliente">
-                    <input type="hidden" name="dni" value="${c.dni}">
+                    <input type="hidden" name="dni" value="${limpiarTexto(c.dni)}">
                     <button type="submit" class="btn-mini btn-mini-peligro">Eliminar</button>
                   </form>
                 </td>
@@ -407,10 +540,10 @@ document.addEventListener('DOMContentLoaded', () => {
             tbodyEquipos.innerHTML = equipos.map(eq => `
               <tr>
                 <td>#${eq.id_dispositivo}</td>
-                <td>${eq.propietario || eq.dni}</td>
-                <td><strong>${eq.nombre_equipo}</strong></td>
-                <td>${eq.sistema_operativo}</td>
-                <td>${eq.inicio_sesion || '-'}</td>
+                <td>${limpiarTexto(eq.propietario || eq.dni)}</td>
+                <td><strong>${limpiarTexto(eq.nombre_equipo)}</strong></td>
+                <td>${limpiarTexto(eq.sistema_operativo)}</td>
+                <td>${limpiarTexto(eq.inicio_sesion || '-')}</td>
                 <td>
                   <form action="../PHP/admin_acciones.php" method="POST" onsubmit="return confirm('¿Eliminar este dispositivo?');">
                     <input type="hidden" name="accion" value="eliminar_equipo">
@@ -424,6 +557,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       })
       .catch(err => console.error('Error al cargar datos de administración:', err));
+  }
+
+  function actualizarFormulariosSoporte(logueado, nombre = '', email = '') {
+    const pares = [
+      { nombre: 'soporte-nombre', email: 'soporte-email' },
+      { nombre: 'inicio-soporte-nombre', email: 'inicio-soporte-email' }
+    ];
+
+    pares.forEach(par => {
+      const inputNombre = document.getElementById(par.nombre);
+      const inputEmail = document.getElementById(par.email);
+      if (!inputNombre || !inputEmail) return;
+
+      const grupoNombre = inputNombre.closest('.form-group');
+      const grupoEmail = inputEmail.closest('.form-group');
+
+      if (logueado) {
+        inputNombre.value = nombre;
+        inputEmail.value = email;
+        if (grupoNombre) grupoNombre.style.display = 'none';
+        if (grupoEmail) grupoEmail.style.display = 'none';
+      } else {
+        inputNombre.value = '';
+        inputEmail.value = '';
+        if (grupoNombre) grupoNombre.style.display = 'block';
+        if (grupoEmail) grupoEmail.style.display = 'block';
+      }
+    });
   }
 
   function cargarEstadoSesion() {
@@ -442,6 +603,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const avatarImg = document.getElementById('profile-avatar-img');
 
         if (usuarioLogueado) {
+          actualizarFormulariosSoporte(true, data.nombre, data.email);
+
           if (contPanel) {
             contPanel.innerHTML = esAdmin
               ? `<button type="button" id="btn-abrir-admin" class="btn-header btn-panel-destacado">Panel Admin</button>`
@@ -540,6 +703,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.history.replaceState({}, document.title, window.location.pathname);
           }
         } else {
+          actualizarFormulariosSoporte(false);
           esAdmin = false;
           document.body.classList.remove('modo-panel-usuario');
 

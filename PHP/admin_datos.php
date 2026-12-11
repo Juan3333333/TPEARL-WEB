@@ -30,7 +30,7 @@ $stmtEquipos = $pdo->query("
 ");
 $equipos = $stmtEquipos->fetchAll();
 
-// 3. Últimas alertas / logs de ataque (si existe la tabla Ataque_Log)
+// 3. Últimas alertas / logs de ataque
 $ataques = [];
 try {
     $stmtAtaques = $pdo->query("SELECT * FROM Ataque_Log ORDER BY 1 DESC LIMIT 20");
@@ -39,7 +39,20 @@ try {
     $ataques = [];
 }
 
-// 4. Estadísticas generales
+// 4. Consultas de soporte recibidas
+$soportes = [];
+try {
+    $stmtSoporte = $pdo->query("
+        SELECT id_soporte, dni, nombre, email, mensaje, respuesta, fecha, fecha_respuesta
+        FROM Soporte
+        ORDER BY (respuesta IS NOT NULL) ASC, fecha DESC, id_soporte DESC
+    ");
+    $soportes = $stmtSoporte->fetchAll();
+} catch (PDOException $e) {
+    $soportes = [];
+}
+
+// 5. Estadísticas generales
 $totalClientes = count($clientes);
 $totalEquipos  = count($equipos);
 $subsActivas   = count(array_filter($clientes, fn($c) => $c['estado_sub'] === 'Activa'));
@@ -54,5 +67,6 @@ echo json_encode([
     ],
     'clientes' => $clientes,
     'equipos'  => $equipos,
-    'ataques'  => $ataques
+    'ataques'  => $ataques,
+    'soportes' => $soportes
 ]);
