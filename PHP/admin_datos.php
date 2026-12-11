@@ -52,7 +52,23 @@ try {
     $soportes = [];
 }
 
-// 5. Estadísticas generales
+// 5. Informes PDF recibidos desde el Honeypot
+$informes = [];
+try {
+    $stmtInformes = $pdo->query("
+        SELECT i.id_informe, i.dni, c.nombre AS nombre_cliente,
+               i.titulo, i.nombre_archivo, i.origen_honeypot,
+               i.tamano_bytes, i.fecha_generacion
+        FROM Informe_Honeypot i
+        LEFT JOIN Cliente c ON i.dni = c.dni
+        ORDER BY i.fecha_generacion DESC, i.id_informe DESC
+    ");
+    $informes = $stmtInformes->fetchAll();
+} catch (PDOException $e) {
+    $informes = [];
+}
+
+// 6. Estadísticas generales
 $totalClientes = count($clientes);
 $totalEquipos  = count($equipos);
 $subsActivas   = count(array_filter($clientes, fn($c) => $c['estado_sub'] === 'Activa'));
@@ -63,10 +79,12 @@ echo json_encode([
         'total_clientes' => $totalClientes,
         'total_equipos'  => $totalEquipos,
         'subs_activas'   => $subsActivas,
-        'total_ataques'  => count($ataques)
+        'total_ataques'  => count($ataques),
+        'total_informes' => count($informes)
     ],
     'clientes' => $clientes,
     'equipos'  => $equipos,
     'ataques'  => $ataques,
-    'soportes' => $soportes
+    'soportes' => $soportes,
+    'informes' => $informes
 ]);

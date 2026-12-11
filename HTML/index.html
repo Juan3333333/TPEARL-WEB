@@ -146,6 +146,15 @@
         </div>
       </div>
 
+      <!-- Informes Técnicos del Honeypot (Usuario) -->
+      <div class="perfil-box">
+        <div class="fila-titulo">
+          <h4>Informes Técnicos del Honeypot</h4>
+          <span class="etiqueta" id="panel-contador-informes">0 informes</span>
+        </div>
+        <div id="panel-lista-informes" class="lista-equipos"></div>
+      </div>
+
       <!-- Soporte directo para usuario autenticado -->
       <div class="perfil-box" style="margin-bottom: 0;">
         <h4>Contactar con Soporte Técnico</h4>
@@ -213,6 +222,29 @@
           <input type="text" name="mensaje" required placeholder="Escribe el mensaje de alerta o aviso...">
           <button type="submit" class="btn-submit">Enviar Alerta</button>
         </form>
+      </div>
+
+      <!-- Informes PDF del Honeypot (Administrador) -->
+      <div class="perfil-box">
+        <div class="fila-titulo">
+          <h4>Informes PDF del Honeypot</h4>
+          <span class="etiqueta" id="admin-contador-informes">0 informes</span>
+        </div>
+        <div class="admin-tabla-wrapper">
+          <table class="admin-tabla">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Informe</th>
+                <th>Asignado a</th>
+                <th>Origen</th>
+                <th>Fecha / Tamaño</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tabla-informes"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Bandeja de Soporte con Filtro por Usuario -->
@@ -537,6 +569,6 @@
     </div>
   </div>
 
-  <script src="pagina-web-java.js?v=14"></script>
+  <script src="pagina-web-java.js?v=15"></script>
 </body>
 </html>

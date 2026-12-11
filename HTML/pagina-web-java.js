@@ -24,6 +24,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return div.innerHTML;
   }
 
+  function formatearTamanoBytes(bytes) {
+    const num = Number(bytes) || 0;
+    if (num < 1024) return `${num} B`;
+    if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} KB`;
+    return `${(num / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
   function mostrarVista(nombreVista) {
     Object.values(vistas).forEach(vista => {
       if (vista) vista.classList.remove('active');
@@ -354,6 +361,77 @@ document.addEventListener('DOMContentLoaded', () => {
     `).join('');
   }
 
+  function renderizarInformesCliente(informes) {
+    const contenedor = document.getElementById('panel-lista-informes');
+    const contador = document.getElementById('panel-contador-informes');
+    if (!contenedor) return;
+
+    const lista = Array.isArray(informes) ? informes : [];
+    if (contador) {
+      contador.textContent = `${lista.length} ${lista.length === 1 ? 'informe' : 'informes'}`;
+    }
+
+    if (lista.length === 0) {
+      contenedor.innerHTML = '<p>No hay informes técnicos del honeypot disponibles todavía.</p>';
+      return;
+    }
+
+    contenedor.innerHTML = lista.map(inf => `
+      <div class="equipo-item">
+        <div class="equipo-info">
+          <strong>${limpiarTexto(inf.titulo)}</strong>
+          <small>${limpiarTexto(inf.origen_honeypot || 'Honeypot')} · ${limpiarTexto(inf.fecha_generacion || '')} · ${formatearTamanoBytes(inf.tamano_bytes)}</small>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a href="../PHP/descargar_informe.php?id=${inf.id_informe}&modo=ver" target="_blank" class="btn-mini" style="text-decoration:none;">Ver PDF</a>
+          <a href="../PHP/descargar_informe.php?id=${inf.id_informe}&modo=descargar" class="btn-mini" style="text-decoration:none; background:var(--petrol-teal); color:#fff;">Descargar</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderizarInformesAdmin(informes) {
+    const tbody = document.getElementById('admin-tabla-informes');
+    const contador = document.getElementById('admin-contador-informes');
+    if (!tbody) return;
+
+    const lista = Array.isArray(informes) ? informes : [];
+    if (contador) {
+      contador.textContent = `${lista.length} ${lista.length === 1 ? 'informe' : 'informes'}`;
+    }
+
+    if (lista.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6">No se han recibido informes PDF del honeypot todavía.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = lista.map(inf => {
+      const asignadoA = inf.dni
+        ? `${limpiarTexto(inf.nombre_cliente || 'Cliente')} (${limpiarTexto(inf.dni)})`
+        : '<span class="badge-rol">General</span>';
+
+      return `
+        <tr>
+          <td>#${inf.id_informe}</td>
+          <td>
+            <strong>${limpiarTexto(inf.titulo)}</strong>
+            <div style="font-size:0.8rem; opacity:0.8;">${limpiarTexto(inf.nombre_archivo)}</div>
+          </td>
+          <td>${asignadoA}</td>
+          <td>${limpiarTexto(inf.origen_honeypot || 'Honeypot VM')}</td>
+          <td>
+            <div>${limpiarTexto(inf.fecha_generacion || '-')}</div>
+            <small>${formatearTamanoBytes(inf.tamano_bytes)}</small>
+          </td>
+          <td class="admin-acciones-celda">
+            <a href="../PHP/descargar_informe.php?id=${inf.id_informe}&modo=ver" target="_blank" class="btn-mini" style="text-decoration:none;">Ver PDF</a>
+            <a href="../PHP/descargar_informe.php?id=${inf.id_informe}&modo=descargar" class="btn-mini" style="text-decoration:none; background:var(--petrol-teal); color:#fff;">Descargar</a>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
   function poblarFiltroUsuariosSoporte() {
     const selectFiltro = document.getElementById('admin-filtro-soporte-usuario');
     if (!selectFiltro) return;
@@ -489,6 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clientesAdmin = Array.isArray(data.clientes) ? data.clientes : [];
         const equipos = Array.isArray(data.equipos) ? data.equipos : [];
         consultasSoporte = Array.isArray(data.soportes) ? data.soportes : [];
+        const informes = Array.isArray(data.informes) ? data.informes : [];
 
         document.getElementById('admin-contador-clientes').textContent = `${clientesAdmin.length} usuarios`;
         document.getElementById('admin-contador-equipos').textContent = `${equipos.length} equipos`;
@@ -501,6 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         poblarFiltroUsuariosSoporte();
         renderizarTablaSoporte();
+        renderizarInformesAdmin(informes);
 
         const tbodyClientes = document.getElementById('admin-tabla-clientes');
         if (tbodyClientes) {
@@ -686,6 +766,7 @@ document.addEventListener('DOMContentLoaded', () => {
           document.getElementById('panel-estado-sub-texto').textContent = data.tiene_suscripcion ? 'Activa' : 'Inactiva';
 
           renderizarEquiposPrivados(data.equipos);
+          renderizarInformesCliente(data.informes);
 
           notificaciones = Array.isArray(data.notificaciones) ? data.notificaciones : [];
           renderizarNotificaciones();

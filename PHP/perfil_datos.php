@@ -53,6 +53,20 @@ $stmtNotif = $pdo->prepare('
 $stmtNotif->execute([$dni]);
 $notificaciones = $stmtNotif->fetchAll();
 
+$informes = [];
+try {
+    $stmtInformes = $pdo->prepare('
+        SELECT id_informe, titulo, nombre_archivo, origen_honeypot, tamano_bytes, fecha_generacion
+        FROM Informe_Honeypot
+        WHERE dni = ? OR dni IS NULL
+        ORDER BY fecha_generacion DESC, id_informe DESC
+    ');
+    $stmtInformes->execute([$dni]);
+    $informes = $stmtInformes->fetchAll();
+} catch (PDOException $e) {
+    $informes = [];
+}
+
 echo json_encode([
     'logueado'          => true,
     'dni'               => $cliente['dni'],
@@ -64,5 +78,6 @@ echo json_encode([
     'plan_actual'       => $sub ? ($sub['plan'] ?? 'Plan Activo') : 'Sin suscripción activa',
     'fecha_suscripcion' => $sub['fecha_inicio'] ?? null,
     'equipos'           => $equipos,
-    'notificaciones'    => $notificaciones
+    'notificaciones'    => $notificaciones,
+    'informes'          => $informes
 ]);
