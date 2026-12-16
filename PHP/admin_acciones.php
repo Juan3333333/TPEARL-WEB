@@ -69,7 +69,7 @@ switch ($accion) {
         }
         break;
 
-    case 'responder_soporte':
+        case 'responder_soporte':
         $idSoporte = (int)($_POST['id_soporte'] ?? 0);
         $respuesta = trim($_POST['respuesta'] ?? '');
 
@@ -86,27 +86,38 @@ switch ($accion) {
                     registrarNotificacion($pdo, $consulta['dni'], '[RESPUESTA SOPORTE] ' . $respuesta);
                 }
 
-                $destinatarioEmail = $consulta['email'];
-                $asunto = '=?UTF-8?B?' . base64_encode("Respuesta de Soporte TPearl — Consulta #$idSoporte") . '?=';
+                $destinatarioEmail = trim($consulta['email']);
+                $remitenteEmail    = 'hssuskkd@gmail.com';
+                $asunto = '=?UTF-8?B?' . base64_encode("Respuesta de Soporte TPearl - Consulta #$idSoporte") . '?=';
+
                 $cuerpo = "Hola {$consulta['nombre']},\r\n\r\n"
-                        . "Hemos respondido a tu consulta de soporte en TPearl:\r\n"
-                        . "--------------------------------------------------\r\n"
-                        . "Tu consulta:\r\n{$consulta['mensaje']}\r\n\r\n"
-                        . "Respuesta del equipo técnico:\r\n$respuesta\r\n"
-                        . "--------------------------------------------------\r\n\r\n"
-                        . "Atentamente,\r\nEquipo de Soporte Técnico — TPearl";
+                        . "Hemos respondido a tu consulta de soporte en TPearl.\r\n\r\n"
+                        . "Tu consulta:\r\n"
+                        . "{$consulta['mensaje']}\r\n\r\n"
+                        . "Respuesta del equipo técnico:\r\n"
+                        . "$respuesta\r\n\r\n"
+                        . "Si necesitas añadir más información, puedes responder directamente a este correo.\r\n\r\n"
+                        . "Atentamente,\r\n"
+                        . "Equipo de Soporte Técnico - TPearl";
 
-                $cabeceras = "From: Soporte TPearl <hssuskkd@gmail.com>\r\n"
-                           . "Reply-To: hssuskkd@gmail.com\r\n"
+                $messageId = '<tpearl-' . $idSoporte . '-' . time() . '-' . bin2hex(random_bytes(4)) . '@gmail.com>';
+                $fechaRfc  = date('r');
+
+                $cabeceras = "From: Soporte TPearl <$remitenteEmail>\r\n"
+                           . "Reply-To: $remitenteEmail\r\n"
+                           . "Return-Path: $remitenteEmail\r\n"
+                           . "Date: $fechaRfc\r\n"
+                           . "Message-ID: $messageId\r\n"
                            . "MIME-Version: 1.0\r\n"
-                           . "Content-Type: text/plain; charset=UTF-8\r\n";
+                           . "Content-Type: text/plain; charset=UTF-8\r\n"
+                           . "Content-Transfer-Encoding: 8bit\r\n";
 
-                $enviadoMail = @mail($destinatarioEmail, $asunto, $cuerpo, $cabeceras);
+                $enviadoMail = @mail($destinatarioEmail, $asunto, $cuerpo, $cabeceras, "-f $remitenteEmail");
 
                 $_SESSION['notif_ya_guardada'] = true;
                 $_SESSION['notificacion'] = $enviadoMail
                     ? "Respuesta enviada por correo a $destinatarioEmail."
-                    : "Respuesta guardada en el sistema (el servidor local no tiene SMTP configurado para enviar correo externo a $destinatarioEmail).";
+                    : "Respuesta guardada en el sistema (el servidor local no pudo enviar el correo a $destinatarioEmail).";
             }
         }
         break;
